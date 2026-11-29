@@ -261,7 +261,15 @@ public class Folder : ContentItem
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
         };
     }
-    
+
+    /// <summary>
+    /// Determines if a folder is empty or not.
+    /// </summary>
+    /// <param name="useEntryGrouping">Is the folder populated with entries, or songs?</param>
+    public bool IsEmpty(bool useEntryGrouping) => useEntryGrouping
+        ? Entries.Count == 0
+        : NormalSongs.Count == 0;
+
     public override string[] GetAllExternalFilePaths()
     {
         return

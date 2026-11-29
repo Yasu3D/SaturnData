@@ -5,7 +5,7 @@ using SaturnData.Notation.Core;
 
 namespace SaturnData.Content.Lists;
 
-public class MusicMesh
+public class MusicMeshOld
 {
     /// <summary>
     /// Invoked whenever the selected node changes.

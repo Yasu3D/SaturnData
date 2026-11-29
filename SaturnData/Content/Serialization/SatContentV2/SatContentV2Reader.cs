@@ -116,6 +116,20 @@ public static class SatContentV2Reader
                     continue;
                 }
 
+                if (property.PropertyType == typeof(HashSet<string>))
+                {
+                    HashSet<string>? hashSet = (HashSet<string>?)property.GetValue(source);
+                    if (hashSet == null) continue;
+
+                    foreach (string subLine in subData)
+                    {
+                        if (string.IsNullOrWhiteSpace(subLine)) continue;
+                        hashSet.Add(subLine.TrimStart());
+                    }
+
+                    continue;
+                }
+
                 if (property.PropertyType == typeof(Dictionary<string, string>))
                 {
                     Dictionary<string, string>? dictionary = (Dictionary<string, string>?)property.GetValue(source);

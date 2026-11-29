@@ -47,6 +47,23 @@ public class Entry
     public event EventHandler? AudioChanged;
     public event EventHandler? VideoChanged;
 
+    public Entry() { }
+
+    public Entry(Entry source, Difficulty difficulty)
+    {
+        Id = $"dummy_{(int)difficulty}_{source.Id}";
+        Title = source.Title;
+        Reading = source.Reading;
+        Artist = source.Artist;
+        BpmMessage = source.BpmMessage;
+        Difficulty = difficulty;
+        RootDirectory = source.RootDirectory;
+        JacketPath = source.JacketPath;
+        AudioPath = source.AudioPath;
+        VideoPath = source.VideoPath;
+        Song = source.Song;
+    }
+    
     /// <summary>
     /// Does a chart file exist for this entry?
     /// </summary>

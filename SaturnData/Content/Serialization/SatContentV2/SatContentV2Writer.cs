@@ -135,6 +135,31 @@ public static class SatContentV2Writer
             return sb.ToString();
         }
 
+        if (value is HashSet<string> hashSetValue)
+        {
+            if (hashSetValue.Count == 0) return "";
+            
+            StringBuilder sb = new();
+            sb.AppendLine();
+
+            int i = 0;
+            foreach (string s in hashSetValue)
+            {
+                if (i < hashSetValue.Count - 1)
+                {
+                    sb.AppendLine(s.Indent());
+                }
+                else
+                {
+                    sb.Append(s.Indent());
+                }
+
+                i++;
+            }
+
+            return sb.ToString();
+        }
+
         if (value is Dictionary<string, string> dictionaryValue)
         {
             if (dictionaryValue.Count == 0) return "";

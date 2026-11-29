@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using SaturnData.Content.Lists.Mesh;
 using SaturnData.Content.Music;
 using SaturnData.Content.Serialization;
 using SaturnData.Notation.Core;
@@ -14,9 +15,9 @@ using SaturnData.Utilities;
 namespace SaturnData.Content.Lists;
 
 /// <summary>
-/// The criteria to group content into folders by.
+/// The criteria to group <see cref="Entry">Entries</see> into <see cref="Folder">Folders</see> by.
 /// </summary>
-public enum GroupType
+public enum FolderSortType
 {
     /// <summary>
     /// Song Grouping | Groups content by the song's parent directory.
@@ -45,297 +46,205 @@ public enum GroupType
 }
 
 /// <summary>
-/// The criteria to sort folder contents by.
+/// The criteria to sort the contents of <see cref="Folder">Folders</see> by.
 /// </summary>
-public enum SortType
+public enum SongSortType
 {
     /// <summary>
-    /// Sorts folder contents by their original order in the file system.
+    /// Sorts songs by their original order in the file system.
     /// </summary>
     Directory = 0,
     
     /// <summary>
-    /// Sorts folder contents by title.
+    /// Sorts songs by title.
     /// </summary>
     Title = 1,
     
     /// <summary>
-    /// Sorts folder contents by artist
+    /// Sorts songs by artist
     /// </summary>
     Artist = 2,
     
     /// <summary>
-    /// Sorts folder contents by notes designer.
+    /// Sorts songs by notes designer.
     /// </summary>
     NotesDesigner = 3,
     
     /// <summary>
-    /// Sorts folder contents by tempo.
+    /// Sorts songs by tempo.
     /// </summary>
     Tempo = 4,
     
     /// <summary>
-    /// Sorts folder contents by level.
+    /// Sorts songs by level.
     /// </summary>
     Level = 5,
 }
 
 /// <summary>
-/// Contains all music content.
+/// A list of all music content.
 /// </summary>
 public class MusicList
 {
-    public MusicList()
-    {
-        Mesh = new();
-        Mesh.SelectionChanged += Mesh_OnSelectionChanged;
-    }
-
-    public event EventHandler? FolderSelectStateChanged;
-    
     /// <summary>
-    /// All folders, generated based on the ActiveFolderSortType and ActiveSongSortType.
+    /// All <see cref="Folder">Folders</see>, generated according to the chosen <see cref="FolderSortType"/> and <see cref="SongSortType"/>.
     /// </summary>
-    public readonly List<Folder> Folders = [];
+    public List<Folder> Folders { get; private set; } = [];
 
     /// <summary>
-    /// All songs marked as favorite.
+    /// All <see cref="Song">Songs</see>, in order of being loaded.
     /// </summary>
-    public List<Song> Favorites = [];
-    
+    public List<Song> Songs { get; private set; } = [];
+
     /// <summary>
-    /// The currently selected Folder.
+    /// All <see cref="Entry">Entries</see>, listed by their <see cref="Entry.Id">Id</see>.
     /// </summary>
-    /// <remarks>
-    /// This is used in SATURN to keep track of the selected Folder in a Folder-Select Scene without changing the selected MusicMesh Node.<br/>
-    /// This field is updated every time the MusicMesh selection changes, but changing it directly has no effect on the MusicMesh selection. The update only goes one way.
-    /// </remarks>
-    public Folder? SelectedFolder
+    public Dictionary<string, Entry> Entries { get; private set; } = [];
+
+    /// <summary>
+    /// A collection of Entry <see cref="Entry.Id">Ids</see> whose <see cref="Entry.Song">Songs</see> a profile has marked as their favorite.
+    /// </summary>
+    public HashSet<string> Favorites
     {
-        get => selectedFolder;
+        get => favorites;
         set
         {
-            if (selectedFolder == value) return;
-            
-            selectedFolder = value;
-            FolderSelectStateChanged?.Invoke(null, EventArgs.Empty);
-        }
-    }
-    private Folder? selectedFolder;
-
-    /// <summary>
-    /// The currently selected Difficulty.
-    /// </summary>
-    /// <remarks>
-    /// This is used in SATURN to keep track of the selected Difficulty in a Folder-Select Scene without changing the selected MusicMesh Node.<br/>
-    /// This field is updated every time the MusicMesh selection changes, but changing it directly has no effect on the MusicMesh selection. The update only goes one way.
-    /// </remarks>
-    public Difficulty? SelectedDifficulty
-    {
-        get => selectedDifficulty;
-        set
-        {
-            if (selectedDifficulty == value) return;
-            
-            selectedDifficulty = value;
-            FolderSelectStateChanged?.Invoke(null, EventArgs.Empty);
-        }
-    }
-    private Difficulty? selectedDifficulty;
-    
-    /// <summary>
-    /// All entries, listed by their Id.
-    /// </summary>
-    public readonly Dictionary<string, Entry> Entries = [];
-
-    /// <summary>
-    /// All songs, listed in order of being loaded.
-    /// </summary>
-    public readonly List<Song> Songs = [];
-    
-    /// <summary>
-    /// All entries, laid out in a cylinder-like mesh.
-    /// </summary>
-    public readonly MusicMesh Mesh;
-    
-    /// <summary>
-    /// The criteria content is currently grouped into folders by.
-    /// </summary>
-    public GroupType ActiveGroupType 
-    {
-        get => activeGroupType; 
-        set
-        {
-            if (activeGroupType == value) return;
-            
-            activeGroupType = value;
+            favorites = value;
             Refresh();
         }
     }
-    private GroupType activeGroupType = GroupType.Directory;
-    
+    private HashSet<string> favorites = [];
+
     /// <summary>
-    /// The criteria folder contents are currently sorted by.
+    /// A "mesh" to navigate between neighboring <see cref="Entry">Entries</see>, according to the chosen <see cref="FolderSortType"/> and <see cref="SongSortType"/>.
     /// </summary>
-    public SortType ActiveSortType 
+    public MusicMesh MusicMesh { get; private set; } = new();
+
+    /// <summary>
+    /// The criteria <see cref="Folders"/> are being generated by.
+    /// </summary>
+    public FolderSortType FolderSortType
     {
-        get => activeSortType; 
+        get => folderSortType;
         set
         {
-            if (activeSortType == value) return;
-            
-            activeSortType = value;
+            folderSortType = value;
             Refresh();
         }
     }
-    private SortType activeSortType = SortType.Directory;
+    private FolderSortType folderSortType = FolderSortType.Directory;
 
     /// <summary>
-    /// Should entries be grouped individually, or as songs?
+    /// The criteria the contents of <see cref="Folders"/> are being sorted by.
     /// </summary>
-    public bool UseEntryGrouping => ActiveGroupType is GroupType.Level or GroupType.NotesDesigner;
-
-    /// <summary>
-    /// Scans a directory and all of its subdirectories for music data, then loads it into memory.
-    /// </summary>
-    /// <param name="musicDirectoryPath">The absolute path of the directory to scan.</param>
-    public void Load(string musicDirectoryPath)
+    public SongSortType SongSortType
     {
-        try
+        get => songSortType;
+        set
+        {
+            songSortType = value;
+            Refresh();
+        }
+    }
+    private SongSortType songSortType = SongSortType.Directory;
+
+    /// <summary>
+    /// Loads any music data found in the specified directory and all of its subdirectories.
+    /// </summary>
+    /// <param name="directoryPath">The absolute path of the directory to load from.</param>
+    /// <param name="additive">Should content be loaded additively, instead of clearing the existing content?</param>
+    public void Load(string directoryPath, bool additive)
+    {
+        if (!additive)
         {
             Entries.Clear();
+            Songs.Clear();
+        }
 
-            // Nothing to load if the specified directory doesn't exist.
-            if (!Directory.Exists(musicDirectoryPath)) return;
-            
-            // Go through all subdirectories.
-            string[] subDirectories = Directory.GetDirectories(musicDirectoryPath, "*", SearchOption.AllDirectories);
-            foreach (string directory in subDirectories)
+        if (!Directory.Exists(directoryPath)) return;
+
+        string[] subDirectories = Directory.GetDirectories(directoryPath, "*", SearchOption.AllDirectories);
+        NotationReadArgs args = new();
+        
+        // -- Create Songs --
+        foreach (string directory in subDirectories)
+        {
+            string[] files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).ToArray();
+            if (files.Length == 0) continue;
+
+            // -- Create Entries --
+            List<Entry> entries = [];
+            foreach (string file in files)
             {
-                // Go through all files in the directory.
-                string[] files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).ToArray();
-                if (files.Length == 0) continue;
+                ChartFormatVersion chartFormatVersion = NotationSerializer.DetectFormatVersion(file);
+                if (chartFormatVersion == ChartFormatVersion.Unknown) continue;
+                if (chartFormatVersion == ChartFormatVersion.Mer) continue;
                 
-                // Try to load entries.
-                List<Entry> entries = [];
-                NotationReadArgs args = new();
-                foreach (string file in files)
+                try
                 {
-                    ChartFormatVersion chartFormatVersion = NotationSerializer.DetectFormatVersion(file);
-                    if (chartFormatVersion == ChartFormatVersion.Unknown) continue;
-                    if (chartFormatVersion == ChartFormatVersion.Mer) continue;
-
-                    try
-                    {
-                        Entry entry = NotationSerializer.ToEntry(file, args, out _);
-                        
-                        // Filter out entries without an Id.
-                        if (string.IsNullOrWhiteSpace(entry.Id)) continue;
-                        
-                        entries.Add(entry);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-                }
-                
-                if (entries.Count == 0) continue;
-                
-                // Build song from entries.
-                Song song = new() { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
-                Songs.Add(song);
-                
-                foreach (Entry entry in entries)
-                {
-                    entry.Song = song;
+                    Entry entry = NotationSerializer.ToEntry(file, args, out _);
+                    if (string.IsNullOrWhiteSpace(entry.Id)) continue;
                     
-                    switch (entry.Difficulty)
-                    {
-                        case Difficulty.Normal:    { song.Normal    = entry; break; }
-                        case Difficulty.Hard:      { song.Hard      = entry; break; }
-                        case Difficulty.Expert:    { song.Expert    = entry; break; }
-                        case Difficulty.Inferno:   { song.Inferno   = entry; break; }
-                        case Difficulty.WorldsEnd: { song.WorldsEnd = entry; break; }
-                        case Difficulty.None: break;
-                    }
+                    entries.Add(entry);
                 }
-                
-                // Fill empty entries with content from existing entries.
-                Entry? sourceEntry = null;
-                if      (song.Normal    != null) { sourceEntry = song.Normal; }
-                else if (song.Hard      != null) { sourceEntry = song.Hard; }
-                else if (song.Expert    != null) { sourceEntry = song.Expert; }
-                else if (song.Inferno   != null) { sourceEntry = song.Inferno; }
-                else if (song.WorldsEnd != null) { sourceEntry = song.WorldsEnd; }
-
-                if (sourceEntry != null && sourceEntry.Exists)
+                catch (Exception ex)
                 {
-                    song.Normal    ??= copyEntry(sourceEntry, Difficulty.Normal);
-                    song.Hard      ??= copyEntry(sourceEntry, Difficulty.Hard);
-                    song.Expert    ??= copyEntry(sourceEntry, Difficulty.Expert);
-                    song.Inferno   ??= copyEntry(sourceEntry, Difficulty.Inferno);
-                    song.WorldsEnd ??= copyEntry(sourceEntry, Difficulty.WorldsEnd);
-                    
-                    Entry copyEntry(Entry source, Difficulty difficulty)
-                    {
-                        return new()
-                        {
-                            Title = source.Title,
-                            Reading = source.Reading,
-                            Artist = source.Artist,
-                            BpmMessage = source.BpmMessage,
-                            Difficulty = difficulty,
-                            RootDirectory = source.RootDirectory,
-                            JacketPath = source.JacketPath,
-                            AudioPath = source.AudioPath,
-                            VideoPath = source.VideoPath,
-                            Song = source.Song,
-                        };
-                    }
+                    Console.WriteLine(ex);
                 }
-                
-                // Add final valid entries to entry list.
-                if (song.Normal    != null) { Entries[song.Normal.Id]    = song.Normal;    }
-                if (song.Hard      != null) { Entries[song.Hard.Id]      = song.Hard;      }
-                if (song.Expert    != null) { Entries[song.Expert.Id]    = song.Expert;    }
-                if (song.Inferno   != null) { Entries[song.Inferno.Id]   = song.Inferno;   }
-                if (song.WorldsEnd != null) { Entries[song.WorldsEnd.Id] = song.WorldsEnd; }
             }
 
-            Refresh();
+            if (entries.Count == 0) continue;
+            
+            Song song = new() { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
+            foreach (Entry entry in entries)
+            {
+                entry.Song = song;
+
+                if      (entry.Difficulty == Difficulty.Normal)    { song.Normal    = entry; }
+                else if (entry.Difficulty == Difficulty.Hard)      { song.Hard      = entry; }
+                else if (entry.Difficulty == Difficulty.Expert)    { song.Expert    = entry; }
+                else if (entry.Difficulty == Difficulty.Inferno)   { song.Inferno   = entry; }
+                else if (entry.Difficulty == Difficulty.WorldsEnd) { song.WorldsEnd = entry; }
+            }
+
+            // -- Fill empty Difficulties on Song --
+            Entry? sourceEntry = song.Normal ?? song.Hard ?? song.Expert ?? song.Inferno ?? song.WorldsEnd;
+            if (sourceEntry == null) continue;
+            
+            song.Normal    ??= new(sourceEntry, Difficulty.Normal);
+            song.Hard      ??= new(sourceEntry, Difficulty.Hard);
+            song.Expert    ??= new(sourceEntry, Difficulty.Expert);
+            song.Inferno   ??= new(sourceEntry, Difficulty.Inferno);
+            song.WorldsEnd ??= new(sourceEntry, Difficulty.WorldsEnd);
+            
+            Entries[song.Normal.Id]    = song.Normal;
+            Entries[song.Hard.Id]      = song.Hard;
+            Entries[song.Expert.Id]    = song.Expert;
+            Entries[song.Inferno.Id]   = song.Inferno;
+            Entries[song.WorldsEnd.Id] = song.WorldsEnd;
+        
+            Songs.Add(song);
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
-        }
+
+        Refresh();
     }
 
-    /// <summary>
-    /// Re-does grouping, sorting, and remeshing without loading new content.
-    /// </summary>
     public void Refresh()
     {
-        Group();
-        Sort();
-        Remesh();
+        SortFolders();
+        SortSongs();
+        BuildMesh();
     }
-    
-    /// <summary>
-    /// Groups all content based on the <see cref="ActiveGroupType"/>.
-    /// </summary>
-    protected virtual void Group()
+
+    private void SortFolders()
     {
         Folders.Clear();
 
-        switch (ActiveGroupType)
-        {
-            case GroupType.Directory:     { groupByDirectory();     break; }
-            case GroupType.Level:         { groupByLevel();         break; }
-            case GroupType.Title:         { groupByTitle();         break; }
-            case GroupType.Artist:        { groupByArtist();        break; }
-            case GroupType.NotesDesigner: { groupByNotesDesigner(); break; }
-        }
+        if      (FolderSortType == FolderSortType.Directory)     { groupByDirectory(); }
+        else if (FolderSortType == FolderSortType.Level)         { groupByLevel(); }
+        else if (FolderSortType == FolderSortType.Title)         { groupByTitle(); }
+        else if (FolderSortType == FolderSortType.Artist)        { groupByArtist(); }
+        else if (FolderSortType == FolderSortType.NotesDesigner) { groupByNotesDesigner(); }
 
         return;
         
@@ -403,29 +312,39 @@ public class MusicList
                 }
             }
 
-            Folder favorites = new()
+            Folder favoritesFolder = new()
             {
                 Name = "select_folder_title_favorites",
                 Color = 0xFF03FEDD,
                 Background = FolderBackgroundStyle.Stars,
             };
-            
-            foreach (Song song in Favorites)
+
+            HashSet<Song> favoriteSongs = [];
+            foreach (string id in Favorites)
             {
-                favorites.WorldsEndSongs.Add(song);
-                favorites.InfernoSongs.Add(song);
-                favorites.ExpertSongs.Add(song);
-                favorites.HardSongs.Add(song);
-                favorites.NormalSongs.Add(song);
+                Entry? entry = Entries.GetValueOrDefault(id);
+                Song? song = entry?.Song;
+                if (song == null) continue;
+
+                favoriteSongs.Add(song);
+            }
+
+            foreach (Song song in favoriteSongs)
+            {
+                favoritesFolder.WorldsEndSongs.Add(song);
+                favoritesFolder.InfernoSongs.Add(song);
+                favoritesFolder.ExpertSongs.Add(song);
+                favoritesFolder.HardSongs.Add(song);
+                favoritesFolder.NormalSongs.Add(song);
 
                 foreach (Entry? entry in song.Entries)
                 {
                     if (entry == null) continue;
-                    favorites.Entries.Add(entry);
+                    favoritesFolder.Entries.Add(entry);
                 }
             }
-
-            Folders.Add(favorites);
+            
+            Folders.Add(favoritesFolder);
         }
 
         void groupByLevel()
@@ -685,22 +604,15 @@ public class MusicList
         }
     }
 
-    /// <summary>
-    /// Sorts all content based on the <see cref="ActiveSortType"/>.
-    /// </summary>
-    private void Sort()
+    private void SortSongs()
     {
-        switch (ActiveSortType)
-        {
-            case SortType.Directory:     { sortByDirectory();     break; }
-            case SortType.Title:         { sortByTitle();         break; }
-            case SortType.Artist:        { sortByArtist();        break; }
-            case SortType.NotesDesigner: { sortByNotesDesigner(); break; }
-            case SortType.Tempo:         { sortByTempo();         break; }
-            case SortType.Level:         { sortByLevel();         break; }
-            default: return;
-        }
-
+        if      (SongSortType == SongSortType.Directory)     { sortByDirectory(); }
+        else if (SongSortType == SongSortType.Title)         { sortByTitle(); }
+        else if (SongSortType == SongSortType.Artist)        { sortByArtist(); }
+        else if (SongSortType == SongSortType.NotesDesigner) { sortByNotesDesigner(); }
+        else if (SongSortType == SongSortType.Tempo)         { sortByTempo(); }
+        else if (SongSortType == SongSortType.Level)         { sortByLevel(); }
+        
         return;
 
         void sortByDirectory()
@@ -819,243 +731,10 @@ public class MusicList
                 folder.WorldsEndSongs = folder.WorldsEndSongs.OrderBy(song => song.WorldsEnd?.Level).ToList();
             }
         }
-    }   
-
-    /// <summary>
-    /// Rebuilds the <see cref="MusicMesh"/> for UI navigation.
-    /// </summary>
-    private void Remesh()
-    {
-        // Save current selection
-        Folder? savedFolder = Mesh.SelectedNode?.Folder;
-        Entry? savedEntry = Mesh.SelectedNode?.Entry;
-        
-        if (UseEntryGrouping)
-        {
-            remeshEntryGrouping();
-        }
-        else
-        {
-            if (ActiveGroupType == GroupType.Directory)
-            {
-                remeshSongGroupingWithFavorites();
-            }
-            else
-            {
-                remeshSongGrouping();
-            }
-        }
-        
-        // Reapply current selection
-        Mesh.Select(savedFolder, savedEntry);
-        
-        return;
-
-        void remeshEntryGrouping()
-        {
-            Dictionary<Entry, MusicMeshNode> nodes = [];
-            
-            foreach (Folder folder in Folders)
-            foreach (Entry entry in folder.Entries)
-            {
-                nodes.Add(entry, new() { Folder = folder, Entry = entry });
-            }
-            
-            // Link together nodes within a row. [Left | Right]
-            linkNodesInRow(nodes.Values.ToList());
-
-            // Create "jumps" from one node to another. [Up | Down]
-            foreach (MusicMeshNode node in nodes.Values)
-            {
-                linkNodesAcrossRow(nodes, node);
-            }
-
-            Mesh.Nodes = nodes.Values.ToList();
-        }
-
-        void remeshSongGrouping()
-        {
-            Dictionary<Entry, MusicMeshNode> nodes = [];
-            foreach (Folder folder in Folders)
-            foreach (Entry entry in folder.Entries)
-            {
-                nodes[entry] = new() { Folder = folder, Entry = entry };
-            }
-            
-            List<MusicMeshNode> normalNodes = [];
-            List<MusicMeshNode> hardNodes = [];
-            List<MusicMeshNode> expertNodes = [];
-            List<MusicMeshNode> infernoNodes = [];
-            List<MusicMeshNode> worldsEndNodes = [];
-
-            foreach (Folder folder in Folders)
-            {
-                createNodeRow(folder.NormalSongs, Difficulty.Normal, normalNodes);
-                createNodeRow(folder.HardSongs, Difficulty.Hard, hardNodes);
-                createNodeRow(folder.ExpertSongs, Difficulty.Expert, expertNodes);
-                createNodeRow(folder.InfernoSongs, Difficulty.Inferno, infernoNodes);
-                createNodeRow(folder.WorldsEndSongs, Difficulty.WorldsEnd, worldsEndNodes);
-
-                continue;
-
-                void createNodeRow(IEnumerable<Song> songs, Difficulty difficulty, List<MusicMeshNode> row)
-                {
-                    foreach (Song song in songs)
-                    {
-                        Entry? entry = song.EntryByDifficulty(difficulty);
-                        if (entry == null) continue;
-
-                        row.Add(nodes[entry]);
-                    }
-                }
-            }
-
-            // Link together nodes within a row [Left | Right]
-            linkNodesInRow(normalNodes);
-            linkNodesInRow(hardNodes);
-            linkNodesInRow(expertNodes);
-            linkNodesInRow(infernoNodes);
-            linkNodesInRow(worldsEndNodes);
-
-            // Link together nodes across rows [Up | Down]
-            foreach (MusicMeshNode node in normalNodes)
-            {
-                linkNodesAcrossRow(nodes, node);
-            }
-            
-            Mesh.Nodes = nodes.Values.ToList();
-        }
-        
-        void remeshSongGroupingWithFavorites()
-        {
-            Dictionary<(Folder, Song), MusicMeshNodeGroup> groups = [];
-            
-            foreach (Folder folder in Folders)
-            foreach (Song song in folder.NormalSongs)
-            {
-                MusicMeshNodeGroup group = new()
-                {
-                    Normal = new() { Folder = folder, Entry = song.Normal },
-                    Hard = new() { Folder = folder, Entry = song.Hard },
-                    Expert = new() { Folder = folder, Entry = song.Expert },
-                    Inferno = new() { Folder = folder, Entry = song.Inferno },
-                    WorldsEnd = new() { Folder = folder, Entry = song.WorldsEnd },
-                };
-
-                group.WorldsEnd.Bottom = group.Inferno;
-
-                group.Inferno.Top = group.WorldsEnd;
-                group.Inferno.Bottom = group.Expert;
-                
-                group.Expert.Top = group.Inferno;
-                group.Expert.Bottom = group.Hard;
-                
-                group.Hard.Top = group.Expert;
-                group.Hard.Bottom = group.Normal;
-                
-                group.Normal.Top = group.Hard;
-
-                groups[(folder, song)] = group;
-            }
-            
-            List<MusicMeshNode> nodes = [];
-            List<MusicMeshNode> normalRow = [];
-            List<MusicMeshNode> hardRow = [];
-            List<MusicMeshNode> expertRow = [];
-            List<MusicMeshNode> infernoRow = [];
-            List<MusicMeshNode> worldsEndRow = [];
-
-            foreach (Folder folder in Folders)
-            {
-                createNodeRow(folder.NormalSongs, Difficulty.Normal, normalRow);
-                createNodeRow(folder.HardSongs, Difficulty.Hard, hardRow);
-                createNodeRow(folder.ExpertSongs, Difficulty.Expert, expertRow);
-                createNodeRow(folder.InfernoSongs, Difficulty.Inferno, infernoRow);
-                createNodeRow(folder.WorldsEndSongs, Difficulty.WorldsEnd, worldsEndRow);
-                continue;
-
-                void createNodeRow(IEnumerable<Song> songs, Difficulty difficulty, List<MusicMeshNode> row)
-                {
-                    foreach (Song song in songs)
-                    {
-                        MusicMeshNodeGroup group = groups[(folder, song)];
-                        MusicMeshNode node = difficulty switch
-                        {
-                            Difficulty.Normal => group.Normal,
-                            Difficulty.Hard => group.Hard,
-                            Difficulty.Expert => group.Expert,
-                            Difficulty.Inferno => group.Inferno,
-                            Difficulty.WorldsEnd => group.WorldsEnd,
-                            _ => throw new ArgumentOutOfRangeException(),
-                        };
-
-                        row.Add(node);
-                        nodes.Add(node);
-                    }
-                }
-            }
-            
-            linkNodesInRow(normalRow);
-            linkNodesInRow(hardRow);
-            linkNodesInRow(expertRow);
-            linkNodesInRow(infernoRow);
-            linkNodesInRow(worldsEndRow);
-            
-            Mesh.Nodes = nodes;
-        }
-        
-        void linkNodesInRow(List<MusicMeshNode> nodesToLink)
-        {
-            for (int i = 0; i < nodesToLink.Count; i++)
-            {
-                MusicMeshNode node = nodesToLink[i];
-                MusicMeshNode left = i == 0 ? nodesToLink[^1] : nodesToLink[i - 1];
-                
-                node.Left = left;
-                left.Right = node;
-            }
-        }
-        
-        void linkNodesAcrossRow(Dictionary<Entry, MusicMeshNode> nodes, MusicMeshNode node)
-        {
-            try
-            {
-                // There *shouldn't* be anything in here that's null at this point.
-                // Still, try-catch just in case.
-
-                Song song = node.Entry!.Song!;
-
-                MusicMeshNode normalNode = nodes[song.Normal!];
-                MusicMeshNode hardNode = nodes[song.Hard!];
-                MusicMeshNode expertNode = nodes[song.Expert!];
-                MusicMeshNode infernoNode = nodes[song.Inferno!];
-                MusicMeshNode worldsEndNode = nodes[song.WorldsEnd!];
-
-                normalNode.Top = hardNode;
-
-                hardNode.Bottom = normalNode;
-                hardNode.Top = expertNode;
-
-                expertNode.Bottom = hardNode;
-                expertNode.Top = infernoNode;
-
-                infernoNode.Bottom = expertNode;
-                infernoNode.Top = worldsEndNode;
-
-                worldsEndNode.Bottom = infernoNode;
-            }
-            catch
-            {
-                // ignored
-            }
-        }
     }
 
-    private void Mesh_OnSelectionChanged(object? sender, EventArgs e)
+    private void BuildMesh()
     {
-        selectedFolder = Mesh.SelectedNode?.Folder;
-        selectedDifficulty = Mesh.SelectedNode?.Entry?.Difficulty ?? Difficulty.None;
         
-        FolderSelectStateChanged?.Invoke(null, EventArgs.Empty);
     }
 }
