@@ -170,7 +170,7 @@ public enum FolderCharacterGroup
 /// <summary>
 /// A collection of songs.
 /// </summary>
-public class Folder : ContentItem
+public abstract class Folder : ContentItem
 {
     /// <summary>
     /// The color of the folder.
@@ -191,54 +191,6 @@ public class Folder : ContentItem
     /// The string to display on a small additional folder label.
     /// </summary>
     public string Label { get; set; } = "";
-
-    /// <summary>
-    /// Entries sorted by individual metadata.
-    /// </summary>
-    /// <remarks>
-    /// Used for difficulty-independent grouping.
-    /// </remarks>
-    public List<Entry> Entries = [];
-    
-    /// <summary>
-    /// Songs sorted by Normal difficulty metadata
-    /// </summary>
-    /// <remarks>
-    /// Used for standard grouping, within each difficulty.
-    /// </remarks>
-    public List<Song> NormalSongs = [];
-    
-    /// <summary>
-    /// Songs sorted by Hard difficulty metadata
-    /// </summary>
-    /// <remarks>
-    /// Used for standard grouping, within each difficulty.
-    /// </remarks>
-    public List<Song> HardSongs = [];
-    
-    /// <summary>
-    /// Songs sorted by Expert difficulty metadata
-    /// </summary>
-    /// <remarks>
-    /// Used for standard grouping, within each difficulty.
-    /// </remarks>
-    public List<Song> ExpertSongs = [];
-    
-    /// <summary>
-    /// Songs sorted by Inferno difficulty metadata
-    /// </summary>
-    /// <remarks>
-    /// Used for standard grouping, within each difficulty.
-    /// </remarks>
-    public List<Song> InfernoSongs = [];
-    
-    /// <summary>
-    /// Songs sorted by World's End difficulty metadata
-    /// </summary>
-    /// <remarks>
-    /// Used for standard grouping, within each difficulty.
-    /// </remarks>
-    public List<Song> WorldsEndSongs = [];
     
     /// <summary>
     /// The absolute filepath of the folder image.
@@ -246,29 +198,10 @@ public class Folder : ContentItem
     public string AbsoluteImagePath => AbsolutePath(ImagePath);
     
     /// <summary>
-    /// Returns a list of songs ordered by the metadata of the specified difficulty.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when difficulty equals <see cref="Difficulty.None"/></exception>
-    public List<Song> SongsByDifficulty(Difficulty difficulty)
-    {
-        return difficulty switch
-        {
-            Difficulty.Normal => NormalSongs,
-            Difficulty.Hard => HardSongs,
-            Difficulty.Expert => ExpertSongs,
-            Difficulty.Inferno => InfernoSongs,
-            Difficulty.WorldsEnd => WorldsEndSongs,
-            _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
-        };
-    }
-
-    /// <summary>
     /// Determines if a folder is empty or not.
     /// </summary>
     /// <param name="useEntryGrouping">Is the folder populated with entries, or songs?</param>
-    public bool IsEmpty(bool useEntryGrouping) => useEntryGrouping
-        ? Entries.Count == 0
-        : NormalSongs.Count == 0;
+    public abstract bool IsEmpty { get; }
 
     public override string[] GetAllExternalFilePaths()
     {

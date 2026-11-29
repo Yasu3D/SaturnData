@@ -45,7 +45,7 @@ public static class SatContentV1Reader
                     "SystemMusic" => new SystemMusic(),
                     "SystemSound" => new SystemSound(),
                     "Title" => new Title(),
-                    "Folder" => new Folder(),
+                    "Folder" => new FolderSong(),
                     "StageUpStage" => new StageUpStage(),
                     _ => null,
                 };
