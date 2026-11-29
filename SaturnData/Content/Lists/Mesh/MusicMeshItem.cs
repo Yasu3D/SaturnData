@@ -1,3 +1,3 @@
 namespace SaturnData.Content.Lists.Mesh;
 
-public class MusicMeshItem { }
+public class MusicMeshItem;

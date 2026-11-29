@@ -28,7 +28,7 @@ public class MusicMesh
     /// </summary>
     public MusicMeshNode SelectedNode
     {
-        get => selectedNode ?? Nodes.Values.First();
+        get => selectedNode ?? Nodes.Values.FirstOrDefault() ?? fallbackNode;
         set
         {
             if (selectedNode == null) return;
@@ -39,7 +39,9 @@ public class MusicMesh
         }
     }
     private MusicMeshNode? selectedNode = null;
-
+    
+    private MusicMeshNode fallbackNode = new(new FolderSong(), new());
+    
     /// <summary>
     /// Moves <see cref="SelectedNode"/> one step to the left, if a neighbouring node is available.
     /// </summary>

@@ -211,6 +211,12 @@ public class MusicList
         
             Song song = new(normal, hard, expert, inferno, worldsEnd) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
             Songs.Add(song);
+
+            normal.Song = song;
+            hard.Song = song;
+            expert.Song = song;
+            inferno.Song = song;
+            worldsEnd.Song = song;
         }
 
         Refresh();
@@ -694,22 +700,6 @@ public class MusicList
 
     private void BuildMesh()
     {
-        // song folder -> entry folder
-        //
-        // NRM v
-        // HRD v
-        // EXP > ENTRY DIFF - ENTRY DIFF - ... 
-        // INF ^
-        // END ^
-        
-        // entry folder -> song folder
-        // 
-        // ENTRY NRM > NRM  |             NRM
-        //             HRD  |             HRD
-        //             EXP  | ENTRY EXP > EXP
-        //             INF  |             INF
-        //             END  |             END
-
         MusicMesh = new();
 
         MusicMeshNode? firstMeshNode = null;
@@ -717,10 +707,12 @@ public class MusicList
         
         MusicMeshNode? previousMeshNode = null;
         MusicMeshGroup? previousMeshGroup = null;
+
+        Folder[] folders = Folders.Where(x => !x.IsEmpty).ToArray();
         
-        for (int f = 0; f < Folders.Count; f++)
+        for (int f = 0; f < folders.Length; f++)
         {
-            Folder folder = Folders[f];
+            Folder folder = folders[f];
             if (folder is FolderEntry folderEntry)
             {
                 for (int e = 0; e < folderEntry.EntriesSorted.Count; e++)
@@ -735,8 +727,7 @@ public class MusicList
                     {
                         meshNode.Left = previousMeshNode;
                         previousMeshNode.Right = meshNode;
-
-                        previousMeshNode = meshNode;
+                        
                         previousMeshGroup = null;
                     }
                     // Connect to previous song, if it exists.
@@ -750,9 +741,10 @@ public class MusicList
                         previousMeshGroup.Inferno!.Right = meshNode;
                         previousMeshGroup.WorldsEnd!.Right = meshNode;
                         
-                        previousMeshNode = meshNode;
                         previousMeshGroup = null;
                     }
+                    
+                    previousMeshNode = meshNode;
                     
                     // First node in folder.
                     if (e == 0)
@@ -767,7 +759,7 @@ public class MusicList
                     }
                     
                     // Connect back to first item.
-                    if (f == Folders.Count - 1 && e == folderEntry.EntriesSorted.Count - 1)
+                    if (f == folders.Length - 1 && e == folderEntry.EntriesSorted.Count - 1)
                     {
                         // Connect to first node, if it exists.
                         if (firstMeshNode != null)
@@ -819,7 +811,6 @@ public class MusicList
                         previousMeshNode.Right = meshGroup[previousMeshNode.Entry.Difficulty];
                         
                         previousMeshNode = null;
-                        previousMeshGroup = meshGroup;
                     }
 
                     // Connect to previous song, if it exists.
@@ -838,8 +829,9 @@ public class MusicList
                         meshGroup.WorldsEnd!.Left = previousMeshGroup.WorldsEnd;
                         
                         previousMeshNode = null;
-                        previousMeshGroup = meshGroup;
                     }
+                    
+                    previousMeshGroup = meshGroup;
                     
                     // First song in folder.
                     if (s == 0)
@@ -854,7 +846,7 @@ public class MusicList
                     }
                     
                     // Connect back to first item.
-                    if (f == Folders.Count - 1 && s == folderSong.Songs.Count - 1)
+                    if (f == folders.Length - 1 && s == folderSong.Songs.Count - 1)
                     {
                         // Connect to first node, if it exists.
                         if (firstMeshNode != null)
