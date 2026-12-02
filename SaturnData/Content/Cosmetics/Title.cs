@@ -14,6 +14,9 @@ public class Title : CosmeticItem
     [SctLineBreak]
     [SctKey("MESSAGE", 7)]
     public string Message { get; set; } = "";
+
+    [SctIgnore]
+    protected override string[] Contributors => [Author];
     
     public override string[] GetAllExternalFilePaths()
     {

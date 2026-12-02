@@ -45,6 +45,9 @@ public class ConsoleColor : CosmeticItem
     [SctKey("LED_C", 7)]
     public uint LedC { get; set; } = 0xFF000080;
     
+    [SctIgnore]
+    protected override string[] Contributors => [Author];
+    
     public override string[] GetAllExternalFilePaths()
     {
         return [];

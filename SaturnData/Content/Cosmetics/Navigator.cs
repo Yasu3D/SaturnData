@@ -32,22 +32,6 @@ public enum NavigatorBlinkState
 public class Navigator : CosmeticItem
 {
     /// <summary>
-    /// A string listing all contributors of a <see cref="Navigator"/>.
-    /// </summary>
-    public override string Copyright
-    {
-        get
-        {
-            if (Author == "" && Artist == "" && Voice == "") return "";
-
-            string author = Author == "" ? "" : $"{Author}{(Artist != "" || Voice != "" ? ", " : "")}";
-            string artist = Artist == "" ? "" : $"{Artist}{(Voice != "" ? ", " : "")}";
-
-            return $"(c) {author}{artist}{Voice}";
-        }
-    }
-    
-    /// <summary>
     /// The creator of the <see cref="Navigator"/> artwork.
     /// </summary>
     [SctLineBreak]
@@ -129,6 +113,9 @@ public class Navigator : CosmeticItem
     /// <param name="line">The <see cref="NavigatorLine"/> to take the audio path from.</param>
     /// <returns></returns>
     public string AbsoluteAudioPath(NavigatorLine line) => AbsolutePath(line.AudioPath);
+    
+    [SctIgnore]
+    protected override string[] Contributors => [Author, Artist, Voice];
     
     public override string[] GetAllExternalFilePaths()
     {

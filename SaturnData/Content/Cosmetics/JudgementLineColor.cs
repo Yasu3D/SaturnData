@@ -20,6 +20,9 @@ public class JudgementLineColor : CosmeticItem
     [SctIgnore]
     public string AbsoluteImagePath => AbsolutePath(ImagePath);
     
+    [SctIgnore]
+    protected override string[] Contributors => [Author];
+    
     public override string[] GetAllExternalFilePaths()
     {
         return

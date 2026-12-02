@@ -9,21 +9,6 @@ namespace SaturnData.Content.Cosmetics;
 public class Icon : CosmeticItem
 {
     /// <summary>
-    /// A string listing all contributors of an <see cref="Icon"/>.
-    /// </summary>
-    public override string Copyright
-    {
-        get
-        {
-            if (Author == "" && Artist == "") return "";
-            if (Author == "" && Artist != "") return $"(c) {Artist}";
-            if (Author != "" && Artist == "") return $"(c) {Author}";
-            
-            return $"(c) {Author}, {Artist}";
-        }
-    }
-    
-    /// <summary>
     /// The creator of the <see cref="Icon"/> image.
     /// </summary>
     [SctLineBreak]
@@ -47,6 +32,9 @@ public class Icon : CosmeticItem
     /// </summary>
     [SctIgnore]
     public string AbsoluteImagePath => AbsolutePath(ImagePath);
+    
+    [SctIgnore]
+    protected override string[] Contributors => [Author, Artist];
     
     public override string[] GetAllExternalFilePaths()
     {

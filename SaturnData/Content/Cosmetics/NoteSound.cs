@@ -7,22 +7,7 @@ namespace SaturnData.Content.Cosmetics;
 /// A set of note sound effects, also known as "Hitsounds".
 /// </summary>
 public class NoteSound : CosmeticItem
-{
-    /// <summary>
-    /// A string listing all contributors of a <see cref="NoteSound"/> pack.
-    /// </summary>
-    public override string Copyright
-    {
-        get
-        {
-            if (Author == "" && Artist == "") return "";
-            if (Author == "" && Artist != "") return $"(c) {Artist}";
-            if (Author != "" && Artist == "") return $"(c) {Author}";
-            
-            return $"(c) {Author}, {Artist}";
-        }
-    }
-    
+{ 
     /// <summary>
     /// The creator of the <see cref="NoteSound"/>.
     /// </summary>
@@ -258,6 +243,9 @@ public class NoteSound : CosmeticItem
     /// </summary>
     [SctIgnore]
     public string AbsoluteAudioDamagePath => AbsolutePath(AudioDamagePath);
+    
+    [SctIgnore]
+    protected override string[] Contributors => [Author, Artist];
     
     public override string[] GetAllExternalFilePaths()
     {

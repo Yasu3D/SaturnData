@@ -1,3 +1,4 @@
+using System.Linq;
 using SaturnData.Content.Items.Attributes;
 
 namespace SaturnData.Content.Items;
@@ -50,5 +51,33 @@ public abstract class CosmeticItem : ContentItem
     /// A string listing all contributors of a <see cref="CosmeticItem"/>.
     /// </summary>
     [SctIgnore]
-    public virtual string Copyright => $"(c) {Author}";
+    public string Copyright
+    {
+        get
+        {
+            string[] contributors = Contributors.Where(s => !string.IsNullOrEmpty(s)).ToArray();
+            if (contributors.Length == 0) return "";
+
+            string result = "© ";
+            for (int i = 0; i < contributors.Length; i++)
+            {
+                if (i == contributors.Length - 1)
+                {
+                    result += contributors[i];
+                }
+                else
+                {
+                    result += $"{contributors[i]}, ";
+                }
+            }
+
+            return result;
+        }
+    }
+    
+    /// <summary>
+    /// A list of all "contributors" for a cosmetic item. Author, Artist, Voice, etc.
+    /// </summary>
+    [SctIgnore]
+    protected abstract string[] Contributors { get; }
 }
