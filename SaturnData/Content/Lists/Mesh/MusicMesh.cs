@@ -31,7 +31,6 @@ public class MusicMesh
         get => selectedNode ?? Nodes.Values.FirstOrDefault() ?? fallbackNode;
         set
         {
-            if (selectedNode == null) return;
             if (selectedNode == value) return;
 
             selectedNode = value;
@@ -40,37 +39,23 @@ public class MusicMesh
     }
     private MusicMeshNode? selectedNode = null;
     
-    private MusicMeshNode fallbackNode = new(new FolderSong(), new());
+    private readonly MusicMeshNode fallbackNode = new(new FolderSong(), new());
     
-    /// <summary>
-    /// Moves <see cref="SelectedNode"/> one step to the left, if a neighbouring node is available.
-    /// </summary>
-    public void Left() => SelectedNode = SelectedNode.Left ?? SelectedNode;
-    
-    /// <summary>
-    /// Moves <see cref="SelectedNode"/> one step to the right, if a neighbouring node is available.
-    /// </summary>
-    public void Right() => SelectedNode = SelectedNode.Right ?? SelectedNode;
-    
-    /// <summary>
-    /// Moves <see cref="SelectedNode"/> one step up, if a neighbouring node is available.
-    /// </summary>
-    public void Up() => SelectedNode = SelectedNode.Top ?? SelectedNode;
-    
-    /// <summary>
-    /// Moves <see cref="SelectedNode"/> one step down, if a neighbouring node is available.
-    /// </summary>
-    public void Down() => SelectedNode = SelectedNode.Bottom ?? SelectedNode;
-
     /// <summary>
     /// Tries to find a <see cref="MusicMeshNode"/> that matches the specified criteria.
     /// </summary>
     /// <param name="folder">The <see cref="Folder"/> the node should be associated with.</param>
     /// <param name="entry">The <see cref="Entry"/> the node should be associated with.</param>
+    /// <param name="fallback">Should the search fall back to only checking for the <paramref name="entry"/>
+    /// if no node with the specified <paramref name="folder"/> <b>and</b> <paramref name="entry"/> are found?</param>
     /// <returns>A matching <see cref="MusicMeshNode"/> if <see cref="Nodes"/> contains a node with the specified criteria, or <c>null</c> if it doesn't.</returns>
-    public MusicMeshNode? Find(Folder folder, Entry entry)
+    public MusicMeshNode? Find(Folder folder, Entry entry, bool fallback)
     {
-        return Nodes.GetValueOrDefault((folder, entry));
+        MusicMeshNode? meshNode = Nodes.GetValueOrDefault((folder, entry)) ?? Nodes.FirstOrDefault(x => x.Key.Item1.Name == folder.Name && x.Key.Item2 == entry).Value;
+
+        return fallback
+            ? meshNode ?? Find(entry)
+            : meshNode;
     }
     
     /// <summary>
@@ -92,9 +77,7 @@ public class MusicMesh
     /// if no node with the specified <paramref name="folder"/> <b>and</b> <paramref name="entry"/> are found?</param>
     public void Select(Folder folder, Entry entry, bool fallback)
     {
-        SelectedNode = fallback
-            ? Find(folder, entry) ?? Find(entry) ?? SelectedNode
-            : Find(folder, entry) ?? SelectedNode;
+        SelectedNode = Find(folder, entry, fallback) ?? SelectedNode;
     }
 
     /// <summary>
