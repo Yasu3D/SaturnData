@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
+using System;
 using SaturnData.Content.Music;
 using SaturnData.Notation.Core;
 
@@ -44,29 +43,28 @@ public class MusicMeshNode : MusicMeshItem
     public MusicMeshNode? Bottom = null;
 
     /// <summary>
-    /// Finds the first neighboring <see cref="MusicMeshNode"/> with the specified <see cref="Difficulty"/>
-    /// by walking up and down the chain of <see cref="Top"/> and <see cref="Bottom"/> nodes.
+    /// Searches for a neighboring <see cref="MusicMeshNode"/> by walking up and down the chain of <see cref="Top"/> and <see cref="Bottom"/> nodes.
     /// </summary>
-    /// <param name="difficulty">The difficulty to look for.</param>
-    /// <returns>The first <see cref="MusicMeshNode"/> with the specified <see cref="Difficulty"/>, or <c>null</c> if none are found.</returns>
-    public MusicMeshNode? FindDifficulty(Difficulty difficulty)
+    /// <param name="predicate">The predicate that defines the conditions of the node to search for.</param>
+    /// <returns>The first <see cref="MusicMeshNode"/> that matches the conditions defined by the specified <paramref name="predicate"/>, or <c>null</c> if no match is found.</returns>
+    public MusicMeshNode? Find(Predicate<Entry> predicate)
     {
-        if (Entry.Difficulty == difficulty) return this;
+        if (predicate.Invoke(Entry)) return this;
         
         MusicMeshNode? node = this;
         while (node != null)
         {
-            if (node.Entry.Difficulty == difficulty) return node;
+            if (predicate.Invoke(node.Entry)) return node;
             node = node.Top;
         }
 
         node = Bottom;
         while (node != null)
         {
-            if (node.Entry.Difficulty == difficulty) return node;
+            if (predicate.Invoke(node.Entry)) return node;
             node = node.Bottom;
         }
-
+        
         return null;
     }
 }
