@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace SaturnData.IO.Messages;
 
+// TODO: index math for controller might be wrong
 /// <summary>
 /// Represents the color data that is sent to SATURN Controller LEDs.
 /// </summary>
@@ -43,5 +44,5 @@ public struct ControllerColorMessage
     /// Each color is 3 bytes; ordered R-G-B.
     /// </summary>
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 1440)]
-    public byte[] LedColors; // TODO: keep [,]?
+    public byte[] LedColors;
 }

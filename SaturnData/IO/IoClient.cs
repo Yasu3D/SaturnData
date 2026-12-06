@@ -9,6 +9,7 @@ using SaturnData.IO.Messages;
 
 namespace SaturnData.IO;
 
+// TODO: index math for controller might be wrong
 /// <summary>
 /// A basic implementation of a TCP client to connect to the SATURN I/O server. 
 /// </summary>
@@ -173,7 +174,7 @@ public class IoClient
         {
             await stream.ReadAsyncExactly(Buffer, 0, 1);
             IoMessageType messageType = (IoMessageType)Buffer[0];
-
+            
             if (messageType == IoMessageType.ControllerInput)
             {
                 await stream.ReadAsyncExactly(Buffer, 0, 2);

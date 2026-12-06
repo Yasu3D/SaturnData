@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SaturnData.IO.Messages;
 
+// TODO: index math for controller might be wrong
 /// <summary>
 /// Represents the player input data that is received from a SATURN Controller.
 /// </summary>
