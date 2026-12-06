@@ -175,7 +175,7 @@ public enum FolderCharacterGroup
 /// <summary>
 /// A collection of songs.
 /// </summary>
-public abstract class Folder : ContentItem
+public class Folder : ContentItem
 {
     /// <summary>
     /// The color of the folder.
@@ -201,12 +201,11 @@ public abstract class Folder : ContentItem
     /// The absolute filepath of the folder image.
     /// </summary>
     public string AbsoluteImagePath => AbsolutePath(ImagePath);
-    
+
     /// <summary>
     /// Determines if a folder is empty or not.
     /// </summary>
-    /// <param name="useEntryGrouping">Is the folder populated with entries, or songs?</param>
-    public abstract bool IsEmpty { get; }
+    public virtual bool IsEmpty => true;
 
     public override string[] GetAllExternalFilePaths()
     {

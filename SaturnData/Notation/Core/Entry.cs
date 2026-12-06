@@ -106,7 +106,7 @@ public class Entry
             if (title == value) return;
             
             title = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string title = "";
@@ -134,7 +134,7 @@ public class Entry
             if (reading == value) return;
             
             reading = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string reading = "";
@@ -150,7 +150,7 @@ public class Entry
             if (artist == value) return;
             
             artist = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string artist = "";
@@ -166,11 +166,45 @@ public class Entry
             if (bpmMessage == value) return;
             
             bpmMessage = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string bpmMessage = "";
 
+
+
+    /// <summary>
+    /// The genre folder the song should appear in.
+    /// </summary>
+    public string Genre
+    {
+        get => genre;
+        set
+        {
+            if (genre == value) return;
+
+            genre = value;
+            EntryChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private string genre = "";
+
+    /// <summary>
+    /// The version folder the song should appear in.
+    /// </summary>
+    public string Version
+    {
+        get => version;
+        set
+        {
+            if (version == value) return;
+
+            version = value;
+            EntryChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private string version = "";
+    
     
     
     /// <summary>
@@ -187,7 +221,7 @@ public class Entry
             if (revision == value) return;
             
             revision = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string revision = "";
@@ -203,7 +237,7 @@ public class Entry
             if (notesDesigner == value) return;
             
             notesDesigner = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string notesDesigner = "";
@@ -219,7 +253,7 @@ public class Entry
             if (difficulty == value) return;
             
             difficulty = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private Difficulty difficulty = Difficulty.Normal;
@@ -235,7 +269,7 @@ public class Entry
             if (level == value) return;
             
             level = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private double level = 0;
@@ -251,10 +285,33 @@ public class Entry
             if (clearThreshold == value) return;
             
             clearThreshold = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private float clearThreshold = 0.45f;
+
+
+    
+    /// <summary>
+    /// The symbol to display in song select, to indicate the theme or gimmick of a WORLD'S END chart.
+    /// </summary>
+    public string WorldsEndSymbol
+    {
+        get => worldsEndSymbol;
+        set
+        {
+            if (worldsEndSymbol == value) return;
+            
+            worldsEndSymbol = value;
+            EntryChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private string worldsEndSymbol = "";
+    
+    /// <summary>
+    /// The number of stars to display in song select, to indicate the difficulty of a WORLD'S END chart.
+    /// </summary>
+    public int WorldsEndStars => (int)Math.Ceiling(Level / 3);
     
     
     
@@ -269,7 +326,7 @@ public class Entry
             if (previewBegin == value) return;
             
             previewBegin = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private Timestamp previewBegin = new(Timestamp.Zero);
@@ -285,7 +342,7 @@ public class Entry
             if (previewEnd == value) return;
             
             previewEnd = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private Timestamp previewEnd = new(7680);
@@ -304,7 +361,7 @@ public class Entry
             if (background == value) return;
             
             background = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private BackgroundOption background = BackgroundOption.Auto;
@@ -322,12 +379,12 @@ public class Entry
             if (rootDirectory == value) return;
 
             rootDirectory = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
             
             // Invoke all media change events since all filepaths changed.
-            JacketChanged?.Invoke(null, EventArgs.Empty);
-            AudioChanged?.Invoke(null, EventArgs.Empty);
-            VideoChanged?.Invoke(null, EventArgs.Empty);
+            JacketChanged?.Invoke(this, EventArgs.Empty);
+            AudioChanged?.Invoke(this, EventArgs.Empty);
+            VideoChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string rootDirectory = "";
@@ -343,7 +400,7 @@ public class Entry
             if (chartPath == value) return;
             
             chartPath = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string chartPath = "";
@@ -359,11 +416,11 @@ public class Entry
             if (audioPath != value)
             {
                 audioPath = value;
-                EntryChanged?.Invoke(null, EventArgs.Empty);
+                EntryChanged?.Invoke(this, EventArgs.Empty);
             }
             
             // Always invoke AudioChanged when a filepath changes to allow for reloading the same file.
-            AudioChanged?.Invoke(null, EventArgs.Empty);
+            AudioChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string audioPath = "";
@@ -379,11 +436,11 @@ public class Entry
             if (videoPath != value)
             {
                 videoPath = value;
-                EntryChanged?.Invoke(null, EventArgs.Empty);
+                EntryChanged?.Invoke(this, EventArgs.Empty);
             }
 
             // Always invoke VideoChanged when a filepath changes to allow for reloading the same file.
-            VideoChanged?.Invoke(null, EventArgs.Empty);
+            VideoChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string videoPath = "";
@@ -399,11 +456,11 @@ public class Entry
             if (jacketPath != value)
             {
                 jacketPath = value;
-                EntryChanged?.Invoke(null, EventArgs.Empty);
+                EntryChanged?.Invoke(this, EventArgs.Empty);
             }
             
             // Always invoke JacketChanged when a filepath changes to allow for reloading the same file.
-            JacketChanged?.Invoke(null, EventArgs.Empty);
+            JacketChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private string jacketPath = "";
@@ -439,7 +496,7 @@ public class Entry
             if (audioOffset == value) return;
             
             audioOffset = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private float audioOffset = 0;
@@ -455,7 +512,7 @@ public class Entry
             if (videoOffset == value) return;
             
             videoOffset = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private float videoOffset = 0;
@@ -471,7 +528,7 @@ public class Entry
             if (chartEnd == value) return;
             
             chartEnd = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private Timestamp chartEnd = Timestamp.Zero;
@@ -489,7 +546,7 @@ public class Entry
             if (tutorialMode == value) return;
             
             tutorialMode = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private bool tutorialMode = false;
@@ -505,7 +562,7 @@ public class Entry
             if (autoReading == value) return;
             
             autoReading = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private bool autoReading = false;
@@ -521,7 +578,7 @@ public class Entry
             if (autoBpmMessage == value) return;
             
             autoBpmMessage = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private bool autoBpmMessage = false;
@@ -537,7 +594,7 @@ public class Entry
             if (autoClearThreshold == value) return;
             
             autoClearThreshold = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private bool autoClearThreshold = true;
@@ -553,7 +610,7 @@ public class Entry
             if (autoChartEnd == value) return;
             
             autoChartEnd = value;
-            EntryChanged?.Invoke(null, EventArgs.Empty);
+            EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
     private bool autoChartEnd = true;
