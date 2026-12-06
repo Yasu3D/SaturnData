@@ -227,7 +227,7 @@ public static class SatContentV1Reader
 
                 if (contentItem is Folder folder)
                 {
-                    if (SerializationHelpers.ContainsKey(line, "@COLOR ", out value)) { folder.Color = Convert.ToUInt32(value, 16); }
+                    if (SerializationHelpers.ContainsKey(line, "@COLOR ", out value)) { folder.PrimaryColor = Convert.ToUInt32(value, 16); }
                     else if (SerializationHelpers.ContainsKey(line, "@IMAGE ", out value)) { folder.ImagePath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@BACKGROUND ", out value))
                     {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SaturnData.Content.Items;
+using SaturnData.Content.Items.Attributes;
 using SaturnData.Notation.Core;
 
 namespace SaturnData.Content.Music;
@@ -178,33 +179,45 @@ public enum FolderCharacterGroup
 public class Folder : ContentItem
 {
     /// <summary>
-    /// The color of the folder.
+    /// The primary color of the folder.
     /// </summary>
-    public uint Color { get; set; } = 0xFFFFFFFF;
+    [SctKey("PRIMARY_COLOR", 15)]
+    public uint PrimaryColor { get; set; } = 0xFF808080;
+
+    /// <summary>
+    /// The secondary color of the folder.
+    /// </summary>
+    [SctKey("SECONDARY_COLOR", 15)]
+    public uint SecondaryColor { get; set; } = 0xFF404040;
 
     /// <summary>
     /// The background theme of the folder.
     /// </summary>
+    [SctKey("BACKGROUND", 15)]
     public FolderBackgroundStyle Background { get; set; } = FolderBackgroundStyle.Checkers;
 
     /// <summary>
     /// The local filepath of the folder image, relative to the <see cref="ContentItem.AbsoluteSourcePath"/>.
     /// </summary>
+    [SctKey("IMAGE_PATH", 15)]
     public string ImagePath { get; set; } = "";
 
     /// <summary>
     /// The string to display on a small additional folder label.
     /// </summary>
+    [SctIgnore]
     public string Label { get; set; } = "";
     
     /// <summary>
     /// The absolute filepath of the folder image.
     /// </summary>
+    [SctIgnore]
     public string AbsoluteImagePath => AbsolutePath(ImagePath);
 
     /// <summary>
     /// Determines if a folder is empty or not.
     /// </summary>
+    [SctIgnore]
     public virtual bool IsEmpty => true;
 
     public override string[] GetAllExternalFilePaths()

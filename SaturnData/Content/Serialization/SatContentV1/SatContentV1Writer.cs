@@ -199,7 +199,7 @@ public static class SatContentV1Writer
 
         if (contentItem is Folder folder)
         {
-            sb.Append($"{"@COLOR",-16}{folder.Color:X8}\n");
+            sb.Append($"{"@COLOR",-16}{folder.PrimaryColor:X8}\n");
             sb.Append($"{"@BACKGROUND",-16}{folder.Background}\n");
             sb.Append($"{"@IMAGE",-16}{folder.ImagePath}\n");
         }

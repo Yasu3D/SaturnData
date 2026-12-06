@@ -17,31 +17,23 @@ public class ContentList<T> where T : ContentItem, new()
     /// <summary>
     /// Scans a directory and all of its subdirectories for content data, then loads it into memory.
     /// </summary>
-    /// <param name="contentDirectoryPath">The absolute path of the directory to scan.</param>
+    /// <param name="directoryPath">The absolute path of the directory to scan.</param>
     /// <param name="additive">Should items be loaded additively, instead of clearing the existing content?</param>
-    public void Load(string contentDirectoryPath, bool additive)
+    public void Load(string directoryPath, bool additive)
     {
+        if (!additive)
+        {
+            Items.Clear();
+        }
+        
+        if (!Directory.Exists(directoryPath)) return;
+        
         try
         {
-            if (!additive)
+            IEnumerable<string> directories = new[] {directoryPath}.Concat(Directory.EnumerateDirectories(directoryPath, "*", SearchOption.AllDirectories));
+            foreach (string directory in directories)
             {
-                Items.Clear();
-            }
-
-            // Nothing to load if the specified directory doesn't exist.
-            if (!Directory.Exists(contentDirectoryPath)) return;
-            
-            // Go through all subdirectories.
-            List<string> subDirectories = Directory.GetDirectories(contentDirectoryPath, "*", SearchOption.AllDirectories).ToList();
-            subDirectories.Add(contentDirectoryPath);
-            
-            foreach (string directory in subDirectories)
-            {
-                // Go through all files in the directory.
-                string[] files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).ToArray();
-                if (files.Length == 0) continue;
-                
-                // Try to load items.
+                IEnumerable<string> files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly);
                 foreach (string file in files)
                 {
                     try
@@ -53,9 +45,9 @@ public class ContentList<T> where T : ContentItem, new()
                         
                         Items.Add(item);
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // ignored.
+                        Console.WriteLine(ex);
                     }
                 }
             }

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaturnData.Content.Lists.Mesh;
+using SaturnData.Content.Lists.Processing;
 using SaturnData.Content.Music;
 using SaturnData.Content.Serialization;
 using SaturnData.Notation.Core;
@@ -53,6 +54,16 @@ public enum FolderSortType
     /// Entry Grouping | Groups content by <see cref="Entry.NotesDesigner"/>.
     /// </summary>
     NotesDesigner = 6,
+    
+    // /// <summary>
+    // ///
+    // /// </summary>
+    // ClearType = 7,
+    
+    /// <summary>
+    /// Song Grouping | Groups all content into one Folder.
+    /// </summary>
+    All = 8,
 }
 
 /// <summary>
@@ -163,46 +174,63 @@ public class MusicList
     }
     private SongSortType songSortType = SongSortType.Directory;
     
-    private readonly Dictionary<string, Folder> genreFolderThemes = [];
-    private readonly Dictionary<string, Folder> versionFolderThemes = [];
+    internal readonly Dictionary<string, Folder> GenreFolderTemplates = [];
+    internal readonly Dictionary<string, Folder> VersionFolderTemplates = [];
     
     /// <summary>
     /// Loads any music data found in the specified directory and all of its subdirectories.
     /// </summary>
-    /// <param name="musicDirectoryPath">The absolute path of the directory to load from.</param>
+    /// <param name="directoryPath">The absolute path of the directory to load from.</param>
     /// <param name="additive">Should content be loaded additively, instead of clearing the existing content?</param>
-    public void Load(string musicDirectoryPath, bool additive)
+    public void Load(string directoryPath, bool additive)
+    {
+        LoadMusic(directoryPath, additive, Entries, Songs);
+        
+        string genreFoldersPath = Path.Combine(directoryPath, "_GenreFolders");
+        LoadFolders(genreFoldersPath, additive, GenreFolderTemplates);
+        
+        string versionFoldersPath = Path.Combine(directoryPath, "_VersionFolders");
+        LoadFolders(versionFoldersPath, additive, VersionFolderTemplates);
+
+        Build();
+    }
+
+    /// <summary>
+    /// Sorts all loaded <see cref="Entry">Entries</see> into <see cref="Folder">Folders</see> according to <see cref="FolderSortType"/>,
+    /// sorts the Folder contents according to <see cref="SongSortType"/>, and re-builds the <see cref="MusicMesh"/> for navigation.
+    /// </summary>
+    internal void Build()
+    {
+        FolderSorter.Sort(this);
+        SongSorter.Sort(this);
+        MeshBuilder.Build(this);
+    }
+
+    private static void LoadMusic(string directoryPath, bool additive, Dictionary<string, Entry> entries, List<Song> songs)
     {
         if (!additive)
         {
-            Entries.Clear();
-            Songs.Clear();
-            
-            genreFolderThemes.Clear();
-            versionFolderThemes.Clear();
+            entries.Clear();
+            songs.Clear();
         }
 
-        if (!Directory.Exists(musicDirectoryPath)) return;
+        if (!Directory.Exists(directoryPath)) return;
 
-        string[] subDirectories = Directory.GetDirectories(musicDirectoryPath, "*", SearchOption.AllDirectories);
         NotationReadArgs args = new();
         
-        // -- Create Songs --
-        foreach (string directory in subDirectories)
+        IEnumerable<string> directories = new[] {directoryPath}.Concat(Directory.EnumerateDirectories(directoryPath, "*", SearchOption.AllDirectories));
+        foreach (string directory in directories)
         {
-            string[] files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).ToArray();
-            if (files.Length == 0) continue;
-
-            // -- Create Entries --
             Dictionary<Difficulty, Entry> standardEntries = [];
             List<Entry> worldsEndEntries = [];
             
+            IEnumerable<string> files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly);
             foreach (string file in files)
             {
                 ChartFormatVersion chartFormatVersion = NotationSerializer.DetectFormatVersion(file);
                 if (chartFormatVersion == ChartFormatVersion.Unknown) continue;
                 if (chartFormatVersion == ChartFormatVersion.Mer) continue;
-                
+
                 try
                 {
                     Entry entry = NotationSerializer.ToEntry(file, args, out _);
@@ -222,836 +250,60 @@ public class MusicList
                     Console.WriteLine(ex);
                 }
             }
-
+            
             if (standardEntries.Count == 0 && worldsEndEntries.Count == 0) continue;
             
-            // -- Fill empty Difficulties --
             Entry sourceEntry = standardEntries.Values.FirstOrDefault() ?? worldsEndEntries.FirstOrDefault() ?? new();
-            
+
             if (!standardEntries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    standardEntries[Difficulty.Normal] = normal; }
             if (!standardEntries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      standardEntries[Difficulty.Hard] = hard; }
             if (!standardEntries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    standardEntries[Difficulty.Expert] = expert; }
             if (!standardEntries.TryGetValue(Difficulty.Inferno, out Entry? inferno))     { inferno   = new(sourceEntry, Difficulty.Inferno);   standardEntries[Difficulty.Inferno] = inferno; }
-            
+
             Song song = new(normal, hard, expert, inferno, worldsEndEntries) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
-            Songs.Add(song);
-            
-            Entries[normal.Id] = normal;
+            songs.Add(song);
+
+            entries[normal.Id] = normal;
             normal.Song = song;
-            
-            Entries[hard.Id] = hard;
+
+            entries[hard.Id] = hard;
             hard.Song = song;
-            
-            Entries[expert.Id] = expert;
+
+            entries[expert.Id] = expert;
             expert.Song = song;
-            
-            Entries[inferno.Id] = inferno;
+
+            entries[inferno.Id] = inferno;
             inferno.Song = song;
 
             foreach (Entry worldsEnd in worldsEndEntries)
             {
-                Entries[worldsEnd.Id] = worldsEnd;
+                entries[worldsEnd.Id] = worldsEnd;
                 worldsEnd.Song = song;
             }
         }
-
-        LoadFolderThemes(genreFolderThemes, Path.Combine(musicDirectoryPath, "_GenreFolders"));
-        LoadFolderThemes(versionFolderThemes, Path.Combine(musicDirectoryPath, "_VersionFolders"));
-        
-        Build();
     }
 
-    /// <summary>
-    /// Sorts all loaded <see cref="Entry">Entries</see> into <see cref="Folder">Folders</see> according to <see cref="FolderSortType"/>,
-    /// sorts the Folder contents according to <see cref="SongSortType"/>, and re-builds the <see cref="MusicMesh"/> for navigation.
-    /// </summary>
-    public void Build()
+    private static void LoadFolders(string directoryPath, bool additive, Dictionary<string, Folder> folders)
     {
-        SortFolders();
-        SortSongs();
-        BuildMesh();
-    }
-    
-    
-    private static void LoadFolderThemes(Dictionary<string, Folder> themes, string directoryPath)
-    {
-        string[] subDirectories = Directory.GetDirectories(directoryPath, "*", SearchOption.AllDirectories);
-        foreach (string directory in subDirectories)
+        if (!additive)
         {
-            string[] files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).ToArray();
-            if (files.Length == 0) continue;
-
+            folders.Clear();
+        }
+        
+        if (!Directory.Exists(directoryPath)) return;
+        
+        IEnumerable<string> directories = new[] {directoryPath}.Concat(Directory.EnumerateDirectories(directoryPath, "*", SearchOption.AllDirectories));
+        foreach (string directory in directories)
+        {
+            IEnumerable<string> files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly);
             foreach (string file in files)
             {
-                try
-                {
-                    if (!file.EndsWith(SaturnFileExtensionList.SaturnContentFile)) continue;
-                    Folder? theme = ContentSerializer.ToContentItem<Folder>(file);
-                    if (theme == null) continue;
-                    
-                    themes[theme.Id] = theme;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            }
-        }
-    }
-
-    
-    
-    private void SortFolders()
-    {
-        Folders.Clear();
-
-        IEnumerable<Entry> standardEntries = Entries.Values.Where(entry => entry.Difficulty != Difficulty.WorldsEnd);
-        IEnumerable<Entry> worldsEndEntries = Entries.Values.Where(entry => entry.Exists && entry.Difficulty == Difficulty.WorldsEnd);
-        
-        if      (FolderSortType == FolderSortType.Directory)     { groupByDirectory(); }
-        else if (FolderSortType == FolderSortType.Genre)         { groupByGenre(); }
-        else if (FolderSortType == FolderSortType.Level)         { groupByLevel(); }
-        else if (FolderSortType == FolderSortType.Version)       { groupByVersion(); }
-        else if (FolderSortType == FolderSortType.Title)         { groupByTitle(); }
-        else if (FolderSortType == FolderSortType.Artist)        { groupByArtist(); }
-        else if (FolderSortType == FolderSortType.NotesDesigner) { groupByNotesDesigner(); }
-        
-        return;
-        
-        void groupByDirectory()
-        {
-            IEnumerable<IGrouping<string, Entry>> songsGroupedByDirectory = standardEntries.GroupBy(entry => entry.Song?.ParentDirectory ?? "").OrderBy(grouping => grouping.Key);
-            foreach (IGrouping<string, Entry> grouping in songsGroupedByDirectory)
-            {
-                if (grouping.Key == "") continue;
+                if (ContentSerializer.DetectFormatVersion(file) == ContentFormatVersion.Unknown) continue;
+                Folder? folder = ContentSerializer.ToContentItem<Folder>(file);
                 
-                try
-                {
-                    string folderDataPath = Path.Combine(grouping.Key, $"folder{SaturnFileExtensionList.SaturnContentFile}");
-                    FolderSong? folder = null;
-
-                    try
-                    {
-                        folder = ContentSerializer.ToContentItem<FolderSong>(folderDataPath);
-                        if (folder != null)
-                        {
-                            folder.AbsoluteSourcePath = folderDataPath;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex);
-                    }
-                    
-                    folder ??= new()
-                    {
-                        Name = new DirectoryInfo(grouping.Key).Name,
-                        Color = 0xFF808080,
-                        ImagePath = "",
-                        Label = "",
-                    };
-                    
-                    foreach (Entry entry in grouping.ToList())
-                    {
-                        if (entry.Song == null) continue;
-                        folder.Songs.Add(entry.Song);
-                    }
-
-                    Folders.Add(folder);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            }
-            
-            addWorldsEnd();
-            addFavorites();
-        }
-
-        void groupByGenre()
-        {
-            IEnumerable<IGrouping<string, Entry>> songsGroupedByDirectory = standardEntries.GroupBy(entry => entry.Genre).OrderBy(grouping => grouping.Key);
-            foreach (IGrouping<string, Entry> grouping in songsGroupedByDirectory)
-            {
-                // Folder theme = themeLoadedFromFile ?? automaticTheme ?? fallback
-                FolderSong folder = new();
-                
-                try
-                {
-                    foreach (Entry entry in grouping.ToList())
-                    {
-                        if (entry.Song == null) continue;
-                        folder.Songs.Add(entry.Song);
-                    }
-
-                    Folders.Add(folder);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            }
-
-            addWorldsEnd();
-            addFavorites();
-        }
-        
-        void groupByLevel()
-        {
-            IEnumerable<IGrouping<string, Entry>> entriesGroupedByLevel = standardEntries.OrderBy(entry => entry.Level).GroupBy(entry => entry.LevelString);
-            foreach (IGrouping<string, Entry> grouping in entriesGroupedByLevel)
-            {
-                try
-                {
-                    FolderEntry folder = new()
-                    {
-                        Name = grouping.Key,
-                        Label = grouping.Key,
-                        ImagePath = "",
-                        Color = 0xFF808080,
-                        Background = FolderBackgroundStyle.Level,
-                    };
-
-                    if (grouping.Key == "-")
-                    {
-                        folder.Name = "select_folder_nochart";
-                        folder.Background = FolderBackgroundStyle.Checkers;
-                    }
-
-                    foreach (Entry entry in grouping.ToList())
-                    {
-                        folder.Entries.Add(entry);
-                    }
-
-                    Folders.Add(folder);
-                }
-                catch
-                {
-                    // ignored
-                }
-            }
-            
-            addWorldsEnd(1);
-            addWorldsEnd(2);
-            addWorldsEnd(3);
-            addWorldsEnd(4);
-            addWorldsEnd(5);
-            addFavorites();
-        }
-
-        void groupByVersion()
-        {
-            IEnumerable<IGrouping<string, Entry>> songsGroupedByDirectory = standardEntries.GroupBy(entry => entry.Version).OrderBy(grouping => grouping.Key);
-            foreach (IGrouping<string, Entry> grouping in songsGroupedByDirectory)
-            {
-                // Folder theme = themeLoadedFromFile ?? automaticTheme ?? fallback
-                FolderSong folder = new();
-                
-                try
-                {
-                    foreach (Entry entry in grouping.ToList())
-                    {
-                        if (entry.Song == null) continue;
-                        folder.Songs.Add(entry.Song);
-                    }
-
-                    Folders.Add(folder);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            }
-
-            addWorldsEnd();
-            addFavorites();
-        }
-        
-        void groupByTitle()
-        {
-            IEnumerable<IGrouping<FolderCharacterGroup, Entry>> entriesGroupedByTitle = standardEntries.GroupBy(entry => getCharacterGroup(string.IsNullOrEmpty(entry.Reading) ? entry.Title : entry.Reading)).OrderBy(x => (int)x.Key);
-            foreach (IGrouping<FolderCharacterGroup, Entry> grouping in entriesGroupedByTitle)
-            {
-                FolderSong folder = new()
-                {
-                    Name = getFolderNameFromGroup(grouping.Key),
-                    Label = getFolderLabelFromGroup(grouping.Key),
-                    ImagePath = "",
-                    Color = 0xFF808080,
-                    Background = FolderBackgroundStyle.Name,
-                };
-                
-                if (grouping.Key == FolderCharacterGroup.Blank)
-                {
-                    folder.Name = "select_folder_title_blank";
-                    folder.Label = "select_folder_label_blank";
-                    folder.Background = FolderBackgroundStyle.Checkers;
-                }
-
-                foreach (Entry entry in grouping)
-                {
-                    if (entry.Song == null) continue;
-                    folder.Songs.Add(entry.Song);
-                }
-
-                Folders.Add(folder);
-            }
-            
-            addWorldsEnd();
-            addFavorites();
-        }
-        
-        void groupByArtist()
-        {
-            IEnumerable<IGrouping<FolderCharacterGroup, Entry>> entriesGroupedByTitle = standardEntries.GroupBy(entry => getCharacterGroup(entry.Artist)).OrderBy(x => (int)x.Key);
-            foreach (IGrouping<FolderCharacterGroup, Entry> grouping in entriesGroupedByTitle)
-            {
-                FolderSong folder = new()
-                {
-                    Name = getFolderNameFromGroup(grouping.Key),
-                    Label = getFolderLabelFromGroup(grouping.Key),
-                    ImagePath = "",
-                    Color = 0xFF808080,
-                    Background = FolderBackgroundStyle.Name,
-                };
-                
-                if (grouping.Key == FolderCharacterGroup.Blank)
-                {
-                    folder.Name = "select_folder_title_blank";
-                    folder.Label = "select_folder_label_blank";
-                    folder.Background = FolderBackgroundStyle.Checkers;
-                }
-
-                foreach (Entry entry in grouping)
-                {
-                    if (entry.Song == null) continue;
-                    folder.Songs.Add(entry.Song);
-                }
-                
-                Folders.Add(folder);
-            }
-            
-            addWorldsEnd();
-            addFavorites();
-        }
-
-        void groupByNotesDesigner()
-        {
-            IEnumerable<IGrouping<FolderCharacterGroup, Entry>> entriesGroupedByTitle = standardEntries.GroupBy(entry => getCharacterGroup(entry.NotesDesigner)).OrderBy(x => (int)x.Key);
-            foreach (IGrouping<FolderCharacterGroup, Entry> grouping in entriesGroupedByTitle)
-            {
-                FolderEntry folder = new()
-                {
-                    Name = getFolderNameFromGroup(grouping.Key),
-                    Label = getFolderLabelFromGroup(grouping.Key),
-                    ImagePath = "",
-                    Color = 0xFF808080,
-                    Background = FolderBackgroundStyle.Name,
-                };
-
-                if (grouping.Key == FolderCharacterGroup.Blank)
-                {
-                    folder.Name = "select_folder_title_blank";
-                    folder.Label = "select_folder_label_blank";
-                    folder.Background = FolderBackgroundStyle.Checkers;
-                }
-
-                foreach (Entry entry in grouping)
-                {
-                    if (entry.Song == null) continue;
-                    
-                    folder.Entries.Add(entry);
-                }
-                
-                Folders.Add(folder);
-            }
-            
-            addWorldsEnd();
-            addFavorites();
-        }
-
-
-        void addFavorites()
-        {
-            FolderSong folder = new()
-            {
-                Name = "select_folder_title_favorites",
-                Color = 0xFF03FEDD,
-                Background = FolderBackgroundStyle.Stars,
-            };
-            
-            foreach (string id in Favorites)
-            {
-                Entry? entry = Entries.GetValueOrDefault(id);
-                Song? song = entry?.Song;
-                if (song == null) continue;
-
-                folder.Songs.Add(song);
-            }
-
-            Folders.Add(folder);
-        }
-        
-        void addWorldsEnd(int stars = 0)
-        {
-            FolderEntry folder = new()
-            {
-                Name = "select_folder_title_worldsend",
-                Color = 0xFF000000,
-                Background = FolderBackgroundStyle.WorldsEnd,
-            };
-
-            foreach (Entry entry in worldsEndEntries)
-            {
-                if (stars == 1 && entry.Level >=  3) continue;
-                if (stars == 2 && entry.Level is <  3 or >=  6) continue;
-                if (stars == 3 && entry.Level is <  6 or >=  9) continue;
-                if (stars == 4 && entry.Level is <  9 or >= 12) continue;
-                if (stars == 5 && entry.Level < 12) continue;
-
-                folder.Entries.Add(entry);
-            }
-            
-            Folders.Add(folder);
-        }
-        
-        
-        FolderCharacterGroup getCharacterGroup(string input)
-        {
-            if (string.IsNullOrWhiteSpace(input)) return FolderCharacterGroup.Blank;
-
-            // Normalize Input
-            input = input.Normalize(NormalizationForm.FormKC);
-
-            char c = input[0];
-
-            // Convert Katakana to Hiragana
-            if (c >= 'ァ' && c <= 'ン')
-            {
-                c = (char)(c - 'ァ' + 'ぁ');
-            }
-
-            // Get Hiragana Rows
-            if (c >= 'あ' && c <= 'ん')
-            {
-                if ("あいうえお".Contains(c)) return FolderCharacterGroup.RowA;
-                if ("かきくけこがぎぐげご".Contains(c)) return FolderCharacterGroup.RowKa;
-                if ("さしすせそざじずぜぞ".Contains(c)) return FolderCharacterGroup.RowSa;
-                if ("たちつてとだぢづでど".Contains(c)) return FolderCharacterGroup.RowTa;
-                if ("なにぬねの".Contains(c)) return FolderCharacterGroup.RowNa;
-                if ("はひふへほばびぶべぼぱぴぷぺぽ".Contains(c)) return FolderCharacterGroup.RowHa;
-                if ("まみむめも".Contains(c)) return FolderCharacterGroup.RowMa;
-                if ("やゆよ".Contains(c)) return FolderCharacterGroup.RowYa;
-                if ("らりるれろ".Contains(c)) return FolderCharacterGroup.RowRa;
-                if ("わをん".Contains(c)) return FolderCharacterGroup.RowWa;
-            }
-
-            // Get Latin Ranges
-            c = char.ToLowerInvariant(c);
-
-            if (c >= 'a' && c <= 'd') return FolderCharacterGroup.RangeAxD;
-            if (c >= 'e' && c <= 'h') return FolderCharacterGroup.RangeExH;
-            if (c >= 'i' && c <= 'l') return FolderCharacterGroup.RangeIxL;
-            if (c >= 'm' && c <= 'p') return FolderCharacterGroup.RangeMxP;
-            if (c >= 'q' && c <= 't') return FolderCharacterGroup.RangeQxT;
-            if (c >= 'u' && c <= 'z') return FolderCharacterGroup.RangeUxZ;
-
-            return FolderCharacterGroup.Symbol;
-        }
-
-        string getFolderNameFromGroup(FolderCharacterGroup group)
-        {
-            return group switch
-            {
-                FolderCharacterGroup.RowA => "select_folder_title_row_a",
-                FolderCharacterGroup.RowKa => "select_folder_title_row_ka",
-                FolderCharacterGroup.RowSa => "select_folder_title_row_sa",
-                FolderCharacterGroup.RowTa => "select_folder_title_row_ta",
-                FolderCharacterGroup.RowNa => "select_folder_title_row_na",
-                FolderCharacterGroup.RowHa => "select_folder_title_row_ha",
-                FolderCharacterGroup.RowMa => "select_folder_title_row_ma",
-                FolderCharacterGroup.RowYa => "select_folder_title_row_ya",
-                FolderCharacterGroup.RowRa => "select_folder_title_row_ra",
-                FolderCharacterGroup.RowWa => "select_folder_title_row_wa",
-                FolderCharacterGroup.RangeAxD => "select_folder_title_range_a_d",
-                FolderCharacterGroup.RangeExH => "select_folder_title_range_e_h",
-                FolderCharacterGroup.RangeIxL => "select_folder_title_range_i_l",
-                FolderCharacterGroup.RangeMxP => "select_folder_title_range_m_p",
-                FolderCharacterGroup.RangeQxT => "select_folder_title_range_q_t",
-                FolderCharacterGroup.RangeUxZ => "select_folder_title_range_u_z",
-                FolderCharacterGroup.Symbol => "select_folder_title_symbol",
-                _ => "select_folder_title_symbol",
-            };
-        }
-        
-        string getFolderLabelFromGroup(FolderCharacterGroup group)
-        {
-            return group switch
-            {
-                FolderCharacterGroup.RowA => "select_folder_label_row_a",
-                FolderCharacterGroup.RowKa => "select_folder_label_row_ka",
-                FolderCharacterGroup.RowSa => "select_folder_label_row_sa",
-                FolderCharacterGroup.RowTa => "select_folder_label_row_ta",
-                FolderCharacterGroup.RowNa => "select_folder_label_row_na",
-                FolderCharacterGroup.RowHa => "select_folder_label_row_ha",
-                FolderCharacterGroup.RowMa => "select_folder_label_row_ma",
-                FolderCharacterGroup.RowYa => "select_folder_label_row_ya",
-                FolderCharacterGroup.RowRa => "select_folder_label_row_ra",
-                FolderCharacterGroup.RowWa => "select_folder_label_row_wa",
-                FolderCharacterGroup.RangeAxD => "select_folder_label_range_a_d",
-                FolderCharacterGroup.RangeExH => "select_folder_label_range_e_h",
-                FolderCharacterGroup.RangeIxL => "select_folder_label_range_i_l",
-                FolderCharacterGroup.RangeMxP => "select_folder_label_range_m_p",
-                FolderCharacterGroup.RangeQxT => "select_folder_label_range_q_t",
-                FolderCharacterGroup.RangeUxZ => "select_folder_label_range_u_z",
-                FolderCharacterGroup.Symbol => "select_folder_label_symbol",
-                _ => "select_folder_label_symbol",
-            };
-        }
-    }
-
-    private void SortSongs()
-    {
-        if      (SongSortType == SongSortType.Directory)     { sortByDirectory(); }
-        else if (SongSortType == SongSortType.Title)         { sortByTitle(); }
-        else if (SongSortType == SongSortType.Artist)        { sortByArtist(); }
-        else if (SongSortType == SongSortType.NotesDesigner) { sortByNotesDesigner(); }
-        else if (SongSortType == SongSortType.Tempo)         { sortByTempo(); }
-        else if (SongSortType == SongSortType.Level)         { sortByLevel(); }
-        
-        return;
-
-        void sortByDirectory()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => entry.RootDirectory).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => song.Normal.RootDirectory).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.RootDirectory).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.RootDirectory).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.RootDirectory).ToList();
-                }
+                if (folder == null) continue;
+                folders[folder.Id] = folder;
             }
         }
-
-        void sortByTitle()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => readingOrDefault(entry)).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => readingOrDefault(song.Normal)).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => readingOrDefault(song.Hard)).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => readingOrDefault(song.Expert)).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => readingOrDefault(song.Inferno)).ToList();
-                }
-                
-                continue;
-                
-                string readingOrDefault(Entry? entry)
-                {
-                    string title = entry?.Title ?? "";
-                    string reading = entry?.Reading ?? "";
-                    
-                    return string.IsNullOrEmpty(reading) ? title : reading;
-                }
-            }
-        }
-
-        void sortByArtist()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => entry.Artist).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => song.Normal.Artist).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.Artist).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.Artist).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.Artist).ToList();
-                }
-            }
-        }
-
-        void sortByNotesDesigner()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => entry.NotesDesigner).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => song.Normal.NotesDesigner).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.NotesDesigner).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.NotesDesigner).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.NotesDesigner).ToList();
-                }
-            }
-        }
-
-        void sortByTempo()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => tempo(entry.BpmMessage)).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => tempo(song.Normal.BpmMessage)).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => tempo(song.Hard.BpmMessage)).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => tempo(song.Expert.BpmMessage)).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => tempo(song.Inferno.BpmMessage)).ToList();
-                }
-                continue;
-
-                float tempo(string? bpmMessage)
-                {
-                    if (bpmMessage == null) return -1;
-                    
-                    try
-                    {
-                        MatchCollection matches = Regex.Matches(bpmMessage, @"\d+[,\.]?\d*");
-
-                        float value = -1;
-                        foreach (Match match in matches)
-                        {
-                            try
-                            {
-                                value = Math.Max(value, Convert.ToSingle(match.Value, CultureInfo.InvariantCulture));
-                            }
-                            catch
-                            {
-                                // Don't throw.
-                            }
-                        }
-                        
-                        return value;
-                    }
-                    catch
-                    {
-                        return -1;
-                    }
-                }
-            }
-        }
-
-        void sortByLevel()
-        {
-            foreach (Folder folder in Folders)
-            {
-                if (folder is FolderEntry folderEntry)
-                {
-                    folderEntry.EntriesSorted = folderEntry.Entries.OrderBy(entry => entry.Level).ToList();
-                }
-                else if (folder is FolderSong folderSong)
-                {
-                    folderSong.SongsSortedNormal    = folderSong.Songs.OrderBy(song => song.Normal.Level).ToList();
-                    folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.Level).ToList();
-                    folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.Level).ToList();
-                    folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.Level).ToList();
-                }
-            }
-        }
-    }
-
-    private void BuildMesh()
-    {
-        Folder selectedFolder = MusicMesh.SelectedNode.Folder;
-        Entry selectedEntry = MusicMesh.SelectedNode.Entry;
-        
-        MusicMesh.Nodes.Clear();
-        MusicMesh.FolderEntryPoints.Clear();
-
-        MusicMeshGroup? firstMeshGroup = null;
-        MusicMeshGroup? previousMeshGroup = null;
-
-        Folder[] folders = Folders.Where(x => !x.IsEmpty).ToArray();
-        
-        for (int f = 0; f < folders.Length; f++)
-        {
-            Folder folder = folders[f];
-            if (folder is FolderEntry folderEntry)
-            {
-                for (int e = 0; e < folderEntry.EntriesSorted.Count; e++)
-                {
-                    Entry entry = folderEntry.EntriesSorted[e];
-                    
-                    MusicMeshNode meshNode1 = new(folder, entry);
-                    MusicMeshNode meshNode2 = new(folder, entry);
-                    MusicMeshNode meshNode3 = new(folder, entry);
-                    MusicMeshNode meshNode4 = new(folder, entry);
-
-                    MusicMeshGroup meshGroup = new()
-                    {
-                        Normal = meshNode1,
-                        Hard = meshNode2,
-                        Expert = meshNode3,
-                        Inferno = meshNode4,
-                    };
-                    
-                    MusicMesh.Nodes[(folder, entry, Difficulty.Normal)] = meshNode1;
-                    MusicMesh.Nodes[(folder, entry, Difficulty.Hard)] = meshNode2;
-                    MusicMesh.Nodes[(folder, entry, Difficulty.Expert)] = meshNode3;
-                    MusicMesh.Nodes[(folder, entry, Difficulty.Inferno)] = meshNode4;
-                    
-                    // Connect to previous group, if it exists.
-                    if (previousMeshGroup != null)
-                    {
-                        meshNode1.Left = previousMeshGroup.Normal;
-                        meshNode2.Left = previousMeshGroup.Hard;
-                        meshNode3.Left = previousMeshGroup.Expert;
-                        meshNode4.Left = previousMeshGroup.Inferno;
-                        
-                        previousMeshGroup.Normal!.Right = meshNode1;
-                        previousMeshGroup.Hard!.Right = meshNode2;
-                        previousMeshGroup.Expert!.Right = meshNode3;
-                        previousMeshGroup.Inferno!.Right = meshNode4;
-                    }
-                    
-                    previousMeshGroup = meshGroup;
-                    
-                    // First group in folder.
-                    if (e == 0)
-                    {
-                        MusicMesh.FolderEntryPoints[folder] = meshGroup;
-
-                        // Save first group to connect back to at the end.
-                        if (f == 0)
-                        {
-                            firstMeshGroup = meshGroup;
-                        }
-                    }
-                    
-                    // Connect back to first group, if it exists.
-                    if (f == folders.Length - 1 && e == folderEntry.EntriesSorted.Count - 1 && firstMeshGroup != null)
-                    {
-                        meshNode1.Right = firstMeshGroup.Normal;
-                        meshNode2.Right = firstMeshGroup.Hard;
-                        meshNode3.Right = firstMeshGroup.Expert;
-                        meshNode4.Right = firstMeshGroup.Inferno;
-                        
-                        firstMeshGroup.Normal!.Left = meshNode1;
-                        firstMeshGroup.Hard!.Left = meshNode2;
-                        firstMeshGroup.Expert!.Left = meshNode3;
-                        firstMeshGroup.Inferno!.Left = meshNode4;
-                        
-                        firstMeshGroup = null;
-                    }
-                }
-            }
-            else if (folder is FolderSong folderSong)
-            {
-                for (int s = 0; s < folderSong.Songs.Count; s++)
-                {
-                    MusicMeshGroup meshGroup = new();
-
-                    createNode(Difficulty.Normal);
-                    createNode(Difficulty.Hard);
-                    createNode(Difficulty.Expert);
-                    createNode(Difficulty.Inferno);
-                    
-                    // Connect to previous group, if it exists.
-                    if (previousMeshGroup != null)
-                    {
-                        previousMeshGroup.Normal!.Right = meshGroup.Normal;
-                        previousMeshGroup.Hard!.Right = meshGroup.Hard;
-                        previousMeshGroup.Expert!.Right = meshGroup.Expert;
-                        previousMeshGroup.Inferno!.Right = meshGroup.Inferno;
-                        
-                        meshGroup.Normal!.Left = previousMeshGroup.Normal;
-                        meshGroup.Hard!.Left = previousMeshGroup.Hard;
-                        meshGroup.Expert!.Left = previousMeshGroup.Expert;
-                        meshGroup.Inferno!.Left = previousMeshGroup.Inferno;
-                    }
-                    
-                    previousMeshGroup = meshGroup;
-                    
-                    // First song in folder.
-                    if (s == 0)
-                    {
-                        MusicMesh.FolderEntryPoints[folder] = meshGroup;
-                        
-                        // Save first song to connect back to at the end.
-                        if (f == 0)
-                        {
-                            firstMeshGroup = meshGroup;
-                        }
-                    }
-                    
-                    // Connect back to first group, if it exists.
-                    if (f == folders.Length - 1 && s == folderSong.Songs.Count - 1 && firstMeshGroup != null)
-                    {
-                        firstMeshGroup.Normal!.Left = meshGroup.Normal;
-                        firstMeshGroup.Hard!.Left = meshGroup.Hard;
-                        firstMeshGroup.Expert!.Left = meshGroup.Expert;
-                        firstMeshGroup.Inferno!.Left = meshGroup.Inferno;
-                            
-                        meshGroup.Normal!.Right = firstMeshGroup.Normal;
-                        meshGroup.Hard!.Right = firstMeshGroup.Hard;
-                        meshGroup.Expert!.Right = firstMeshGroup.Expert;
-                        meshGroup.Inferno!.Right = firstMeshGroup.Inferno;
-                        
-                        firstMeshGroup = null;
-                    }
-                    
-                    continue;
-                    
-                    void createNode(Difficulty difficulty)
-                    {
-                        Song song = folderSong[difficulty][s];
-                        Entry entry = song[difficulty];
-
-                        MusicMeshNode meshNode = new(folder, entry);
-                        MusicMesh.Nodes[(folder, entry, entry.Difficulty)] = meshNode;
-                        meshGroup[difficulty] = meshNode;
-                    }
-                }
-            }
-        }
-        
-        // Vertical connections
-        foreach (((Folder folder, Entry entry, Difficulty difficulty) key, MusicMeshNode meshNode) in MusicMesh.Nodes)
-        {
-            // Already fully connected.
-            if (meshNode.Top != null && meshNode.Bottom != null) continue;
-            if (key.entry.Difficulty == Difficulty.Normal && meshNode.Top != null) continue;
-            if (key.entry.Difficulty == Difficulty.Inferno && meshNode.Bottom != null) continue;
-            
-            // World's End difficulty cannot have vertical connections.
-            if (key.entry.Difficulty == Difficulty.WorldsEnd) continue;
-            
-            // No song.
-            if (key.entry.Song == null) continue;
-            
-            Song song = key.entry.Song;
-            MusicMeshGroup meshGroup = new()
-            {
-                Normal    = MusicMesh.Find(key.folder, song.Normal, true),
-                Hard      = MusicMesh.Find(key.folder, song.Hard, true),
-                Expert    = MusicMesh.Find(key.folder, song.Expert, true),
-                Inferno   = MusicMesh.Find(key.folder, song.Inferno, true),
-            };
-
-            meshGroup.Connect();
-        }
-
-        MusicMesh.Select(selectedFolder, selectedEntry, true);
     }
 }
