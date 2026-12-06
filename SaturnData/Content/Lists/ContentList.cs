@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using SaturnData.Content.Items;
 using SaturnData.Content.Serialization;
-using SaturnData.Utilities;
 
 namespace SaturnData.Content.Lists;
 
@@ -19,11 +18,15 @@ public class ContentList<T> where T : ContentItem, new()
     /// Scans a directory and all of its subdirectories for content data, then loads it into memory.
     /// </summary>
     /// <param name="contentDirectoryPath">The absolute path of the directory to scan.</param>
-    public void Load(string contentDirectoryPath)
+    /// <param name="additive">Should items be loaded additively, instead of clearing the existing content?</param>
+    public void Load(string contentDirectoryPath, bool additive)
     {
         try
         {
-            Items.Clear();
+            if (!additive)
+            {
+                Items.Clear();
+            }
 
             // Nothing to load if the specified directory doesn't exist.
             if (!Directory.Exists(contentDirectoryPath)) return;
@@ -76,8 +79,7 @@ public class ContentList<T> where T : ContentItem, new()
     /// <returns><c>T</c> if successful, <c>null</c> unsuccessful.</returns>
     protected virtual T? Deserialize(string file)
     {
-        if (!file.EndsWith(SaturnFileExtensionList.SaturnContentFile)) return null;
-
+        if (ContentSerializer.DetectFormatVersion(file) == ContentFormatVersion.Unknown) return null;
         return ContentSerializer.ToContentItem<T>(file);
     }
 }

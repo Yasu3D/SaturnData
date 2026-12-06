@@ -126,7 +126,7 @@ public class MusicList
         set
         {
             favorites = value;
-            Refresh();
+            Build();
         }
     }
     private HashSet<string> favorites = [];
@@ -142,7 +142,7 @@ public class MusicList
             if (folderSortType == value) return;
             
             folderSortType = value;
-            Refresh();
+            Build();
         }
     }
     private FolderSortType folderSortType = FolderSortType.Directory;
@@ -158,7 +158,7 @@ public class MusicList
             if (songSortType == value) return;
             
             songSortType = value;
-            Refresh();
+            Build();
         }
     }
     private SongSortType songSortType = SongSortType.Directory;
@@ -169,9 +169,9 @@ public class MusicList
     /// <summary>
     /// Loads any music data found in the specified directory and all of its subdirectories.
     /// </summary>
-    /// <param name="directoryPath">The absolute path of the directory to load from.</param>
+    /// <param name="musicDirectoryPath">The absolute path of the directory to load from.</param>
     /// <param name="additive">Should content be loaded additively, instead of clearing the existing content?</param>
-    public void Load(string directoryPath, bool additive)
+    public void Load(string musicDirectoryPath, bool additive)
     {
         if (!additive)
         {
@@ -182,9 +182,9 @@ public class MusicList
             versionFolderThemes.Clear();
         }
 
-        if (!Directory.Exists(directoryPath)) return;
+        if (!Directory.Exists(musicDirectoryPath)) return;
 
-        string[] subDirectories = Directory.GetDirectories(directoryPath, "*", SearchOption.AllDirectories);
+        string[] subDirectories = Directory.GetDirectories(musicDirectoryPath, "*", SearchOption.AllDirectories);
         NotationReadArgs args = new();
         
         // -- Create Songs --
@@ -255,12 +255,24 @@ public class MusicList
             }
         }
 
-        LoadFolderThemes(genreFolderThemes, Path.Combine(directoryPath, "_GenreFolders"));
-        LoadFolderThemes(versionFolderThemes, Path.Combine(directoryPath, "_VersionFolders"));
+        LoadFolderThemes(genreFolderThemes, Path.Combine(musicDirectoryPath, "_GenreFolders"));
+        LoadFolderThemes(versionFolderThemes, Path.Combine(musicDirectoryPath, "_VersionFolders"));
         
-        Refresh();
+        Build();
     }
 
+    /// <summary>
+    /// Sorts all loaded <see cref="Entry">Entries</see> into <see cref="Folder">Folders</see> according to <see cref="FolderSortType"/>,
+    /// sorts the Folder contents according to <see cref="SongSortType"/>, and re-builds the <see cref="MusicMesh"/> for navigation.
+    /// </summary>
+    public void Build()
+    {
+        SortFolders();
+        SortSongs();
+        BuildMesh();
+    }
+    
+    
     private static void LoadFolderThemes(Dictionary<string, Folder> themes, string directoryPath)
     {
         string[] subDirectories = Directory.GetDirectories(directoryPath, "*", SearchOption.AllDirectories);
@@ -287,13 +299,8 @@ public class MusicList
         }
     }
 
-    public void Refresh()
-    {
-        SortFolders();
-        SortSongs();
-        BuildMesh();
-    }
-
+    
+    
     private void SortFolders()
     {
         Folders.Clear();

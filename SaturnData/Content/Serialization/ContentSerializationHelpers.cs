@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace SaturnData.Content.Serialization;
 
-public static class ContentSerializationHelpers
+internal static class ContentSerializationHelpers
 {
     /// <summary>
     /// Converts a <c>PascalCase</c> string into <c>MACRO_CASE</c>.
@@ -11,17 +11,17 @@ public static class ContentSerializationHelpers
     /// <param name="s">The <c>PascalCase</c> string to convert.</param>
     /// <returns>Returns a string in <c>MACRO_CASE</c></returns>
     /// <remarks>Abbreviations like "CSV" will be forcibly split, because <c>ToPascalCase()</c> would blindly convert them back to "Csv" otherwise.</remarks>
-    public static string PascalCaseToMacroCase(this string s)
+    internal static string PascalCaseToMacroCase(this string s)
     {
         return ToMacroCaseRegex.Replace(s, "_$1").ToUpperInvariant();
     }
     
-    public static string Indent(this string s, int step = 1)
+    internal static string Indent(this string s, int step = 1)
     {
         return new string(' ', 4 * step) + s;
     }
 
-    public static int GetSpacesAtStart(this string s)
+    internal static int GetSpacesAtStart(this string s)
     {
         int spaces = 0;
         foreach (char c in s)
@@ -33,7 +33,7 @@ public static class ContentSerializationHelpers
         return spaces;
     }
     
-    public static string Escape(this string s)
+    internal static string Escape(this string s)
     {
         StringBuilder result = new();
 
@@ -52,7 +52,7 @@ public static class ContentSerializationHelpers
         return result.ToString();
     }
 
-    public static string Unescape(this string s)
+    internal static string Unescape(this string s)
     {
         StringBuilder result = new();
 
