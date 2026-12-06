@@ -12,14 +12,15 @@ public class FolderSong : Folder
     /// <summary>
     /// All <see cref="Song">Songs</see> in the folder, unsorted.
     /// </summary>
-    public HashSet<Song> Songs = [];
+    public readonly HashSet<Song> Songs = [];
 
     /// <summary>
     /// Gets or sets the collection of <see cref="Song">Songs</see>
     /// sorted by the metadata of the specified <see cref="Difficulty"/>.
     /// </summary>
     /// <param name="difficulty">The <see cref="Difficulty"/> to access.</param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when difficulty is invalid, or equals <see cref="Difficulty.None"/></exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="difficulty"/> equals <see cref="Difficulty.WorldsEnd"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="difficulty"/> is invalid, or equals <see cref="Difficulty.None"/></exception>
     public IReadOnlyList<Song> this[Difficulty difficulty]
     {
         get => difficulty switch
@@ -28,7 +29,7 @@ public class FolderSong : Folder
             Difficulty.Hard      => SongsSortedHard,
             Difficulty.Expert    => SongsSortedExpert,
             Difficulty.Inferno   => SongsSortedInferno,
-            Difficulty.WorldsEnd => SongsSortedWorldsEnd,
+            Difficulty.WorldsEnd => throw new ArgumentException("World's End Entries are not available in Song Folders."),
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
         };
         set
@@ -37,7 +38,7 @@ public class FolderSong : Folder
             else if (difficulty == Difficulty.Hard)      { SongsSortedHard = value; }
             else if (difficulty == Difficulty.Expert)    { SongsSortedExpert = value; }
             else if (difficulty == Difficulty.Inferno)   { SongsSortedInferno = value; }
-            else if (difficulty == Difficulty.WorldsEnd) { SongsSortedWorldsEnd = value; }
+            else if (difficulty == Difficulty.WorldsEnd) { throw new ArgumentException("World's End Entries are not available in Song Folders."); }
             else
             {
                 throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null);
@@ -64,11 +65,6 @@ public class FolderSong : Folder
     /// <see cref="Songs"/>, sorted by Inferno difficulty metadata
     /// </summary>
     public IReadOnlyList<Song> SongsSortedInferno = [];
-    
-    /// <summary>
-    /// <see cref="Songs"/>, sorted by World's End difficulty metadata
-    /// </summary>
-    public IReadOnlyList<Song> SongsSortedWorldsEnd = [];
     
     public override bool IsEmpty => Songs.Count == 0;
 }

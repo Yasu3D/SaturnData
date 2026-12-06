@@ -71,7 +71,7 @@ public enum FolderBackgroundStyle
     Name = 11,
     
     /// <summary>
-    /// TODO
+    /// TODO: describe appearance
     /// </summary>
     WorldsEnd = 12,
 }

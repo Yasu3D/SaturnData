@@ -8,7 +8,7 @@ public class FolderEntry : Folder
     /// <summary>
     /// All <see cref="Entry">Entries</see> in the folder, unsorted.
     /// </summary>
-    public HashSet<Entry> Entries = [];
+    public readonly HashSet<Entry> Entries = [];
 
     /// <summary>
     /// <see cref="Entries"/>, sorted by specific criteria.

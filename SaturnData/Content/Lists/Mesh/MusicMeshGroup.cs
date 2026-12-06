@@ -42,7 +42,8 @@ public class MusicMeshGroup : MusicMeshItem
     /// Gets or sets the stack's <see cref="MusicMeshNode"/> by its <see cref="Difficulty"/>.
     /// </summary>
     /// <param name="difficulty">The difficulty to access.</param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when difficulty is invalid, or equals <see cref="Difficulty.None"/></exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="difficulty"/> equals <see cref="Difficulty.WorldsEnd"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="difficulty"/> is invalid, or equals <see cref="Difficulty.None"/></exception>
     public MusicMeshNode? this[Difficulty difficulty]
     {
         get => difficulty switch
@@ -51,7 +52,8 @@ public class MusicMeshGroup : MusicMeshItem
             Difficulty.Hard => Hard,
             Difficulty.Expert => Expert,
             Difficulty.Inferno => Inferno,
-            _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null)
+            Difficulty.WorldsEnd => throw new ArgumentException("World's End Entries are not available in Music Mesh Groups."),
+            _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
         };
         set
         {
@@ -59,6 +61,7 @@ public class MusicMeshGroup : MusicMeshItem
             else if (difficulty == Difficulty.Hard)      { Hard = value; }
             else if (difficulty == Difficulty.Expert)    { Expert = value; }
             else if (difficulty == Difficulty.Inferno)   { Inferno = value; }
+            else if (difficulty == Difficulty.WorldsEnd) { throw new ArgumentException("World's End Entries are not available in Music Mesh Groups."); }
             else
             {
                 throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null);

@@ -177,7 +177,9 @@ public class MusicList
             if (files.Length == 0) continue;
 
             // -- Create Entries --
-            Dictionary<Difficulty, Entry> entries = [];
+            Dictionary<Difficulty, Entry> standardEntries = [];
+            List<Entry> worldsEndEntries = [];
+            
             foreach (string file in files)
             {
                 ChartFormatVersion chartFormatVersion = NotationSerializer.DetectFormatVersion(file);
@@ -188,8 +190,15 @@ public class MusicList
                 {
                     Entry entry = NotationSerializer.ToEntry(file, args, out _);
                     if (string.IsNullOrWhiteSpace(entry.Id)) continue;
-                    
-                    entries.Add(entry.Difficulty, entry);
+
+                    if (entry.Difficulty != Difficulty.WorldsEnd)
+                    {
+                        standardEntries.Add(entry.Difficulty, entry);
+                    }
+                    else
+                    {
+                        worldsEndEntries.Add(entry);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -197,30 +206,35 @@ public class MusicList
                 }
             }
 
-            if (entries.Count == 0) continue;
+            if (standardEntries.Count == 0) continue;
             
             // -- Fill empty Difficulties --
-            Entry sourceEntry = entries.Values.First();
-            if (!entries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    entries[Difficulty.Normal] = normal; }
-            if (!entries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      entries[Difficulty.Hard] = hard; }
-            if (!entries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    entries[Difficulty.Expert] = expert; }
-            if (!entries.TryGetValue(Difficulty.Inferno, out Entry? inferno))     { inferno   = new(sourceEntry, Difficulty.Inferno);   entries[Difficulty.Inferno] = inferno; }
-            if (!entries.TryGetValue(Difficulty.WorldsEnd, out Entry? worldsEnd)) { worldsEnd = new(sourceEntry, Difficulty.WorldsEnd); entries[Difficulty.WorldsEnd] = worldsEnd; }
+            Entry sourceEntry = standardEntries.Values.First();
+            if (!standardEntries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    standardEntries[Difficulty.Normal] = normal; }
+            if (!standardEntries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      standardEntries[Difficulty.Hard] = hard; }
+            if (!standardEntries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    standardEntries[Difficulty.Expert] = expert; }
+            if (!standardEntries.TryGetValue(Difficulty.Inferno, out Entry? inferno))     { inferno   = new(sourceEntry, Difficulty.Inferno);   standardEntries[Difficulty.Inferno] = inferno; }
             
-            Entries[normal.Id]    = normal;
-            Entries[hard.Id]      = hard;
-            Entries[expert.Id]    = expert;
-            Entries[inferno.Id]   = inferno;
-            Entries[worldsEnd.Id] = worldsEnd;
-        
-            Song song = new(normal, hard, expert, inferno, worldsEnd) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
+            Song song = new(normal, hard, expert, inferno, worldsEndEntries) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
             Songs.Add(song);
-
+            
+            Entries[normal.Id] = normal;
             normal.Song = song;
+            
+            Entries[hard.Id] = hard;
             hard.Song = song;
+            
+            Entries[expert.Id] = expert;
             expert.Song = song;
+            
+            Entries[inferno.Id] = inferno;
             inferno.Song = song;
-            worldsEnd.Song = song;
+
+            foreach (Entry worldsEnd in worldsEndEntries)
+            {
+                Entries[worldsEnd.Id] = worldsEnd;
+                worldsEnd.Song = song;
+            }
         }
 
         Refresh();
@@ -610,7 +624,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.RootDirectory).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.RootDirectory).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.RootDirectory).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => song.WorldsEnd.RootDirectory).ToList();
                 }
             }
         }
@@ -629,7 +642,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => readingOrDefault(song.Hard)).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => readingOrDefault(song.Expert)).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => readingOrDefault(song.Inferno)).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => readingOrDefault(song.WorldsEnd)).ToList();
                 }
                 
                 continue;
@@ -658,7 +670,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.Artist).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.Artist).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.Artist).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => song.WorldsEnd.Artist).ToList();
                 }
             }
         }
@@ -677,7 +688,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.NotesDesigner).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.NotesDesigner).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.NotesDesigner).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => song.WorldsEnd.NotesDesigner).ToList();
                 }
             }
         }
@@ -696,7 +706,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => tempo(song.Hard.BpmMessage)).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => tempo(song.Expert.BpmMessage)).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => tempo(song.Inferno.BpmMessage)).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => tempo(song.WorldsEnd.BpmMessage)).ToList();
                 }
                 continue;
 
@@ -745,7 +754,6 @@ public class MusicList
                     folderSong.SongsSortedHard      = folderSong.Songs.OrderBy(song => song.Hard.Level).ToList();
                     folderSong.SongsSortedExpert    = folderSong.Songs.OrderBy(song => song.Expert.Level).ToList();
                     folderSong.SongsSortedInferno   = folderSong.Songs.OrderBy(song => song.Inferno.Level).ToList();
-                    folderSong.SongsSortedWorldsEnd = folderSong.Songs.OrderBy(song => song.WorldsEnd.Level).ToList();
                 }
             }
         }
