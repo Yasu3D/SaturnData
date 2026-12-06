@@ -27,11 +27,12 @@ public class IoServer
     /// </summary>
     public Color ReaderColor { get; private set; } = new();
 
-    public static readonly IPAddress Address = IPAddress.Any;
+    public static readonly IPAddress Address = IPAddress.Loopback;
     public static readonly int Port = 7876;
 
     private bool isRunning = false;
     private bool isAcceptingClient = false;
+    private bool isReceivingData;
     
     private readonly TcpListener listener = new(Address, Port);
     private TcpClient? client = null;
@@ -75,14 +76,17 @@ public class IoServer
         if (isAcceptingClient) return;
         if (!listener.Pending()) return;
 
+        isAcceptingClient = true;
+        
+        TcpClient? newClient = null;
+        NetworkStream? newStream = null;
+        
         try
         {
-            isAcceptingClient = true;
-
             CleanUpNetworkResources();
 
-            using TcpClient newClient = await listener.AcceptTcpClientAsync();
-            await using NetworkStream newStream = newClient.GetStream();
+            newClient = await listener.AcceptTcpClientAsync();
+            newStream = newClient.GetStream();
 
             byte[] buffer = new byte[Buffer.Length];
             newClient.SendBufferSize = Buffer.Length;
@@ -94,8 +98,7 @@ public class IoServer
 
             if (messageType != IoMessageType.Ping)
             {
-                isAcceptingClient = false;
-                return;
+                throw new();
             }
 
             // Pong
@@ -115,8 +118,7 @@ public class IoServer
             bool initSuccessful = await Initialize();
             if (!initSuccessful)
             {
-                isAcceptingClient = false;
-                return;
+                throw new();
             }
 
             // Ready
@@ -131,8 +133,12 @@ public class IoServer
         catch (Exception ex)
         {
             Console.WriteLine(ex);
-            isAcceptingClient = false;
+            
+            newStream?.Close();
+            newClient?.Close();
         }
+        
+        isAcceptingClient = false;
     }
 
     
@@ -142,8 +148,6 @@ public class IoServer
     /// <param name="data">The data to write.</param>
     public async void Send(byte[] data)
     {
-        Console.WriteLine(client?.Connected);
-        
         if (client == null || !client.Connected) return;
         if (stream == null) return;
 
@@ -166,9 +170,12 @@ public class IoServer
     /// </remarks>
     public async void Receive()
     {
+        if (isReceivingData) return;
         if (client == null || !client.Connected) return;
-        if (stream == null) return;
-
+        if (stream == null || !stream.DataAvailable) return;
+        
+        isReceivingData = true;
+        
         try
         {
             await stream.ReadAsyncExactly(Buffer, 0, 1);
@@ -226,6 +233,8 @@ public class IoServer
             // Handled
             Console.WriteLine(ex);
         }
+
+        isReceivingData = false;
     }
     
     

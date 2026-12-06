@@ -14,6 +14,8 @@ namespace SaturnData.IO;
 /// </summary>
 public class IoClient
 {
+    // TODO: handle server closing properly.
+    
     /// <summary>
     /// Invoked whenever the card reader reports a card scan.
     /// </summary>
@@ -44,6 +46,8 @@ public class IoClient
     /// </summary>
     public bool[,] Segments = new bool[60, 4];
 
+    private bool isReceivingData;
+    
     private TcpClient? client = null;
     
     private static NetworkStream? stream = null;
@@ -57,9 +61,15 @@ public class IoClient
     /// <c>false</c> if it times out, or an error occurs.</returns>
     public async Task<bool> TryConnect(float timeoutThreshold, CancellationToken cancellationToken)
     {
+        // TODO: explicitly disconnect
+        CleanUpNetworkResources();
+        
+        TcpClient? newClient = null;
+        NetworkStream? newStream = null;
+        
         try
         {
-            using TcpClient newClient = new();
+            newClient = new();
             Task connectAsync = newClient.ConnectAsync(IPAddress.Loopback, IoServer.Port);
 
             float time = 0;
@@ -73,11 +83,10 @@ public class IoClient
 
             if (time >= timeoutThreshold || cancellationToken.IsCancellationRequested)
             {
-                CleanUpNetworkResources();
-                return false;
+                throw new();
             }
 
-            await using NetworkStream newStream = newClient.GetStream();
+            newStream = newClient.GetStream();
             
             byte[] buffer = new byte[Buffer.Length];
             newClient.SendBufferSize = Buffer.Length;
@@ -93,8 +102,7 @@ public class IoClient
 
             if (messageType != IoMessageType.Pong)
             {
-                CleanUpNetworkResources();
-                return false;
+                throw new();
             }
             
             // Initialize
@@ -107,8 +115,7 @@ public class IoClient
             
             if (messageType != IoMessageType.Ready)
             {
-                CleanUpNetworkResources();
-                return false;
+                throw new();
             }
 
             client = newClient;
@@ -120,6 +127,10 @@ public class IoClient
         {
             Console.WriteLine(ex);
             CleanUpNetworkResources();
+
+            newStream?.Close();
+            newClient?.Close();
+            
             return false;
         }
     }
@@ -152,8 +163,11 @@ public class IoClient
     /// </remarks>
     public async void Receive()
     {
+        if (isReceivingData) return;
         if (client == null || !client.Connected) return;
-        if (stream == null) return;
+        if (stream == null || !stream.DataAvailable) return;
+
+        isReceivingData = true;
         
         try
         {
@@ -200,10 +214,12 @@ public class IoClient
                 CardScanned?.Invoke(this, (success, id));
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Handled
+            Console.WriteLine(ex);
         }
+
+        isReceivingData = false;
     }
 
 
