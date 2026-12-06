@@ -430,7 +430,16 @@ internal static class FolderSorter
         // TODO: background/style
         FolderEntry folder = new()
         {
-            Name = "select_folder_title_worldsend",
+            Name = starFilter switch
+            {
+                0 => "select_folder_title_worldsend",
+                1 => "select_folder_title_worldsend_1",
+                2 => "select_folder_title_worldsend_2",
+                3 => "select_folder_title_worldsend_3",
+                4 => "select_folder_title_worldsend_4",
+                5 => "select_folder_title_worldsend_5",
+                _ => "select_folder_title_worldsend",
+            },
             PrimaryColor = 0xFF000000,
             SecondaryColor = 0xFF000000,
             Background = FolderBackgroundStyle.WorldsEnd,
@@ -447,6 +456,7 @@ internal static class FolderSorter
             folder.Entries.Add(entry);
         }
 
+        if (starFilter != 0 && folder.Entries.Count == 0) return;
         folders.Add(folder);
     }
 
