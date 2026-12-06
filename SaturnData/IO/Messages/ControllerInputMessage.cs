@@ -37,5 +37,6 @@ public struct ControllerInputMessage
     /// <c>true</c> = Pressed.<br/>
     /// <c>false</c> = Unpressed.<br/>
     /// </summary>
-    public bool[] Segments; // TODO: keep [,]?
+    [MarshalAs(UnmanagedType.ByValArray, SizeConst = 240)]
+    public bool[] Segments;
 }
