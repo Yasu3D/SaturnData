@@ -14,14 +14,15 @@ public class MusicMesh
     public event EventHandler? SelectionChanged;
 
     /// <summary>
-    /// A collection all <see cref="MusicMeshNodes"/> in the mesh.
+    /// A collection of all <see cref="MusicMeshNodes"/> in the mesh.
     /// </summary>
-    public readonly Dictionary<(Folder, Entry), MusicMeshNode> Nodes = [];
+    public readonly Dictionary<(Folder, Entry, Difficulty), MusicMeshNode> Nodes = [];
 
     /// <summary>
-    /// A collection that keeps track of the "first" <see cref="Entry"/> in a <see cref="Folder"/>.
+    /// A collection that keeps track of the "first" <see cref="Entry">Entries</see> in a <see cref="Folder"/>.
     /// </summary>
-    public readonly Dictionary<Folder, MusicMeshItem> FolderEntryPoints = [];
+    // ReSharper disable once CollectionNeverQueried.Global
+    public readonly Dictionary<Folder, MusicMeshGroup> FolderEntryPoints = [];
     
     /// <summary>
     /// The currently selected node.
@@ -51,7 +52,7 @@ public class MusicMesh
     /// <returns>A matching <see cref="MusicMeshNode"/> if <see cref="Nodes"/> contains a node with the specified criteria, or <c>null</c> if it doesn't.</returns>
     public MusicMeshNode? Find(Folder folder, Entry entry, bool fallback)
     {
-        MusicMeshNode? meshNode = Nodes.GetValueOrDefault((folder, entry)) ?? Nodes.FirstOrDefault(x => x.Key.Item1.Name == folder.Name && x.Key.Item2 == entry).Value;
+        MusicMeshNode? meshNode = Nodes.GetValueOrDefault((folder, entry, entry.Difficulty)) ?? Nodes.FirstOrDefault(x => x.Key.Item1.Name == folder.Name && x.Key.Item2 == entry).Value;
 
         return fallback
             ? meshNode ?? Find(entry)

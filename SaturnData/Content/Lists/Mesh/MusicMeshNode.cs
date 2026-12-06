@@ -4,7 +4,7 @@ using SaturnData.Notation.Core;
 
 namespace SaturnData.Content.Lists.Mesh;
 
-public class MusicMeshNode : MusicMeshItem
+public class MusicMeshNode
 {
     public MusicMeshNode(Folder folder, Entry entry)
     {

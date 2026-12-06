@@ -12,7 +12,7 @@ namespace SaturnData.Content.Lists.Mesh;
 /// For example: if the contents of a <see cref="Folder"/> are sorted in a way that orders entries differently for each difficulty,
 /// then the associated <see cref="MusicMeshNode.Entry">Entries</see> will not belong to the same <see cref="Song"/>.
 /// </remarks>
-public class MusicMeshGroup : MusicMeshItem
+public class MusicMeshGroup
 {
     /// <summary>
     /// The <see cref="MusicMeshNode"/> that appears here when sorting by <see cref="Difficulty.Normal">Normal</see>

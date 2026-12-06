@@ -33,10 +33,10 @@ public class Song
     {
         get => difficulty switch
         {
-            Difficulty.Normal    => Normal,
-            Difficulty.Hard      => Hard,
-            Difficulty.Expert    => Expert,
-            Difficulty.Inferno   => Inferno,
+            Difficulty.Normal    => Normal!,
+            Difficulty.Hard      => Hard!,
+            Difficulty.Expert    => Expert!,
+            Difficulty.Inferno   => Inferno!,
             Difficulty.WorldsEnd => throw new ArgumentException("A Song can hold multiple World's End Entries. You should access the collection directly with Song.WorldsEnd."),
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
         };
@@ -82,7 +82,7 @@ public class Song
     /// Each one will appear as an individual entry in a folder exclusively designated for
     /// World's End charts, separate from all other entries.
     /// </remarks>
-    public List<Entry> WorldsEnd;
+    public readonly List<Entry> WorldsEnd;
     
     /// <summary>
     /// Returns a collection of all difficulties.

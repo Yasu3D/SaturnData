@@ -94,6 +94,7 @@ public class MusicList
     /// <summary>
     /// All <see cref="Song">Songs</see>, in order of being loaded.
     /// </summary>
+    // ReSharper disable once CollectionNeverQueried.Global
     public List<Song> Songs { get; private set; } = [];
 
     /// <summary>
@@ -206,10 +207,11 @@ public class MusicList
                 }
             }
 
-            if (standardEntries.Count == 0) continue;
+            if (standardEntries.Count == 0 && worldsEndEntries.Count == 0) continue;
             
             // -- Fill empty Difficulties --
-            Entry sourceEntry = standardEntries.Values.First();
+            Entry sourceEntry = standardEntries.Values.FirstOrDefault() ?? worldsEndEntries.FirstOrDefault() ?? new();
+            
             if (!standardEntries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    standardEntries[Difficulty.Normal] = normal; }
             if (!standardEntries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      standardEntries[Difficulty.Hard] = hard; }
             if (!standardEntries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    standardEntries[Difficulty.Expert] = expert; }
@@ -767,10 +769,7 @@ public class MusicList
         MusicMesh.Nodes.Clear();
         MusicMesh.FolderEntryPoints.Clear();
 
-        MusicMeshNode? firstMeshNode = null;
         MusicMeshGroup? firstMeshGroup = null;
-        
-        MusicMeshNode? previousMeshNode = null;
         MusicMeshGroup? previousMeshGroup = null;
 
         Folder[] folders = Folders.Where(x => !x.IsEmpty).ToArray();
@@ -783,79 +782,67 @@ public class MusicList
                 for (int e = 0; e < folderEntry.EntriesSorted.Count; e++)
                 {
                     Entry entry = folderEntry.EntriesSorted[e];
+                    
+                    MusicMeshNode meshNode1 = new(folder, entry);
+                    MusicMeshNode meshNode2 = new(folder, entry);
+                    MusicMeshNode meshNode3 = new(folder, entry);
+                    MusicMeshNode meshNode4 = new(folder, entry);
 
-                    MusicMeshNode meshNode = new(folder, entry);
-                    MusicMesh.Nodes[(folder, entry)] = meshNode;
-
-                    // Connect to previous node, if it exists.
-                    if (previousMeshNode != null)
+                    MusicMeshGroup meshGroup = new()
                     {
-                        meshNode.Left = previousMeshNode;
-                        previousMeshNode.Right = meshNode;
-                        
-                        previousMeshGroup = null;
-                    }
-                    // Connect to previous song, if it exists.
-                    else if (previousMeshGroup != null)
+                        Normal = meshNode1,
+                        Hard = meshNode2,
+                        Expert = meshNode3,
+                        Inferno = meshNode4,
+                    };
+                    
+                    MusicMesh.Nodes[(folder, entry, Difficulty.Normal)] = meshNode1;
+                    MusicMesh.Nodes[(folder, entry, Difficulty.Hard)] = meshNode2;
+                    MusicMesh.Nodes[(folder, entry, Difficulty.Expert)] = meshNode3;
+                    MusicMesh.Nodes[(folder, entry, Difficulty.Inferno)] = meshNode4;
+                    
+                    // Connect to previous group, if it exists.
+                    if (previousMeshGroup != null)
                     {
-                        // TODO:
-                        // it would be really nice if the previously selected difficulty can be preserved.
-                        // maybe worlds end folders secretly have "4 layers" to navigate along linearly, one each for Nrm-Hrd-Exp-Inf.
-                        // you'll then not be able to navigate between the layers when you're in a worlds end folder (they'll look the same to you anyway, its all worlds end)
-                        // but your selected difficulty is preserved once you leave the folder again!
-                        meshNode.Left = entry.Difficulty == Difficulty.WorldsEnd
-                            ? previousMeshGroup[Difficulty.Normal]
-                            : previousMeshGroup[entry.Difficulty];
+                        meshNode1.Left = previousMeshGroup.Normal;
+                        meshNode2.Left = previousMeshGroup.Hard;
+                        meshNode3.Left = previousMeshGroup.Expert;
+                        meshNode4.Left = previousMeshGroup.Inferno;
                         
-                        previousMeshGroup.Normal!.Right = meshNode;
-                        previousMeshGroup.Hard!.Right = meshNode;
-                        previousMeshGroup.Expert!.Right = meshNode;
-                        previousMeshGroup.Inferno!.Right = meshNode;
-                        
-                        previousMeshGroup = null;
+                        previousMeshGroup.Normal!.Right = meshNode1;
+                        previousMeshGroup.Hard!.Right = meshNode2;
+                        previousMeshGroup.Expert!.Right = meshNode3;
+                        previousMeshGroup.Inferno!.Right = meshNode4;
                     }
                     
-                    previousMeshNode = meshNode;
+                    previousMeshGroup = meshGroup;
                     
-                    // First node in folder.
+                    // First group in folder.
                     if (e == 0)
                     {
-                        MusicMesh.FolderEntryPoints[folder] = meshNode;
+                        MusicMesh.FolderEntryPoints[folder] = meshGroup;
 
-                        // Save first node to connect back to at the end.
+                        // Save first group to connect back to at the end.
                         if (f == 0)
                         {
-                            firstMeshNode = meshNode;
+                            firstMeshGroup = meshGroup;
                         }
                     }
                     
-                    // Connect back to first item.
-                    if (f == folders.Length - 1 && e == folderEntry.EntriesSorted.Count - 1)
+                    // Connect back to first group, if it exists.
+                    if (f == folders.Length - 1 && e == folderEntry.EntriesSorted.Count - 1 && firstMeshGroup != null)
                     {
-                        // Connect to first node, if it exists.
-                        if (firstMeshNode != null)
-                        {
-                            meshNode.Right = firstMeshNode;
-                            firstMeshNode.Left = meshNode;
-
-                            firstMeshNode = null;
-                            firstMeshGroup = null;
-                        }
-                        // Connect to first song, if it exists.
-                        else if (firstMeshGroup != null)
-                        {
-                            meshNode.Right = entry.Difficulty == Difficulty.WorldsEnd
-                            ? firstMeshGroup[Difficulty.Normal]
-                            : firstMeshGroup[entry.Difficulty];
-                            
-                            firstMeshGroup.Normal!.Left = meshNode;
-                            firstMeshGroup.Hard!.Left = meshNode;
-                            firstMeshGroup.Expert!.Left = meshNode;
-                            firstMeshGroup.Inferno!.Left = meshNode;
-                            
-                            firstMeshNode = null;
-                            firstMeshGroup = null;
-                        }
+                        meshNode1.Right = firstMeshGroup.Normal;
+                        meshNode2.Right = firstMeshGroup.Hard;
+                        meshNode3.Right = firstMeshGroup.Expert;
+                        meshNode4.Right = firstMeshGroup.Inferno;
+                        
+                        firstMeshGroup.Normal!.Left = meshNode1;
+                        firstMeshGroup.Hard!.Left = meshNode2;
+                        firstMeshGroup.Expert!.Left = meshNode3;
+                        firstMeshGroup.Inferno!.Left = meshNode4;
+                        
+                        firstMeshGroup = null;
                     }
                 }
             }
@@ -870,20 +857,7 @@ public class MusicList
                     createNode(Difficulty.Expert);
                     createNode(Difficulty.Inferno);
                     
-                    // Connect to previous node, if it exists.
-                    if (previousMeshNode != null)
-                    {
-                        meshGroup.Normal!.Left = previousMeshNode;
-                        meshGroup.Hard!.Left = previousMeshNode;
-                        meshGroup.Expert!.Left = previousMeshNode;
-                        meshGroup.Inferno!.Left = previousMeshNode;
-
-                        previousMeshNode.Right = meshGroup[previousMeshNode.Entry.Difficulty];
-                        
-                        previousMeshNode = null;
-                    }
-
-                    // Connect to previous song, if it exists.
+                    // Connect to previous group, if it exists.
                     if (previousMeshGroup != null)
                     {
                         previousMeshGroup.Normal!.Right = meshGroup.Normal;
@@ -895,8 +869,6 @@ public class MusicList
                         meshGroup.Hard!.Left = previousMeshGroup.Hard;
                         meshGroup.Expert!.Left = previousMeshGroup.Expert;
                         meshGroup.Inferno!.Left = previousMeshGroup.Inferno;
-                        
-                        previousMeshNode = null;
                     }
                     
                     previousMeshGroup = meshGroup;
@@ -913,38 +885,20 @@ public class MusicList
                         }
                     }
                     
-                    // Connect back to first item.
-                    if (f == folders.Length - 1 && s == folderSong.Songs.Count - 1)
+                    // Connect back to first group, if it exists.
+                    if (f == folders.Length - 1 && s == folderSong.Songs.Count - 1 && firstMeshGroup != null)
                     {
-                        // Connect to first node, if it exists.
-                        if (firstMeshNode != null)
-                        {
-                            firstMeshNode.Left = meshGroup[firstMeshNode.Entry.Difficulty];
-
-                            meshGroup.Normal!.Right = firstMeshNode;
-                            meshGroup.Hard!.Right = firstMeshNode;
-                            meshGroup.Expert!.Right = firstMeshNode;
-                            meshGroup.Inferno!.Right = firstMeshNode;
-
-                            firstMeshNode = null;
-                            firstMeshGroup = null;
-                        }
-                        // Connect to first song, if it exists.
-                        else if (firstMeshGroup != null)
-                        {
-                            firstMeshGroup.Normal!.Left = meshGroup.Normal;
-                            firstMeshGroup.Hard!.Left = meshGroup.Hard;
-                            firstMeshGroup.Expert!.Left = meshGroup.Expert;
-                            firstMeshGroup.Inferno!.Left = meshGroup.Inferno;
+                        firstMeshGroup.Normal!.Left = meshGroup.Normal;
+                        firstMeshGroup.Hard!.Left = meshGroup.Hard;
+                        firstMeshGroup.Expert!.Left = meshGroup.Expert;
+                        firstMeshGroup.Inferno!.Left = meshGroup.Inferno;
                             
-                            meshGroup.Normal!.Right = firstMeshGroup.Normal;
-                            meshGroup.Hard!.Right = firstMeshGroup.Hard;
-                            meshGroup.Expert!.Right = firstMeshGroup.Expert;
-                            meshGroup.Inferno!.Right = firstMeshGroup.Inferno;
-                            
-                            firstMeshNode = null;
-                            firstMeshGroup = null;
-                        }
+                        meshGroup.Normal!.Right = firstMeshGroup.Normal;
+                        meshGroup.Hard!.Right = firstMeshGroup.Hard;
+                        meshGroup.Expert!.Right = firstMeshGroup.Expert;
+                        meshGroup.Inferno!.Right = firstMeshGroup.Inferno;
+                        
+                        firstMeshGroup = null;
                     }
                     
                     continue;
@@ -955,7 +909,7 @@ public class MusicList
                         Entry entry = song[difficulty];
 
                         MusicMeshNode meshNode = new(folder, entry);
-                        MusicMesh.Nodes[(folder, entry)] = meshNode;
+                        MusicMesh.Nodes[(folder, entry, entry.Difficulty)] = meshNode;
                         meshGroup[difficulty] = meshNode;
                     }
                 }
@@ -963,11 +917,17 @@ public class MusicList
         }
         
         // Vertical connections
-        foreach (((Folder folder, Entry entry) key, MusicMeshNode meshNode) in MusicMesh.Nodes)
+        foreach (((Folder folder, Entry entry, Difficulty difficulty) key, MusicMeshNode meshNode) in MusicMesh.Nodes)
         {
+            // Already fully connected.
             if (meshNode.Top != null && meshNode.Bottom != null) continue;
             if (key.entry.Difficulty == Difficulty.Normal && meshNode.Top != null) continue;
-            if (key.entry.Difficulty == Difficulty.WorldsEnd && meshNode.Bottom != null) continue;
+            if (key.entry.Difficulty == Difficulty.Inferno && meshNode.Bottom != null) continue;
+            
+            // World's End difficulty cannot have vertical connections.
+            if (key.entry.Difficulty == Difficulty.WorldsEnd) continue;
+            
+            // No song.
             if (key.entry.Song == null) continue;
             
             Song song = key.entry.Song;
