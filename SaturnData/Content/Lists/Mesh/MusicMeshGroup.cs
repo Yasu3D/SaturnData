@@ -39,12 +39,6 @@ public class MusicMeshGroup : MusicMeshItem
     public MusicMeshNode? Inferno;
     
     /// <summary>
-    /// The <see cref="MusicMeshNode"/> that appears here when sorting by <see cref="Difficulty.WorldsEnd">World's End</see>
-    /// difficulty criteria.
-    /// </summary>
-    public MusicMeshNode? WorldsEnd;
-    
-    /// <summary>
     /// Gets or sets the stack's <see cref="MusicMeshNode"/> by its <see cref="Difficulty"/>.
     /// </summary>
     /// <param name="difficulty">The difficulty to access.</param>
@@ -57,7 +51,6 @@ public class MusicMeshGroup : MusicMeshItem
             Difficulty.Hard => Hard,
             Difficulty.Expert => Expert,
             Difficulty.Inferno => Inferno,
-            Difficulty.WorldsEnd => WorldsEnd,
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null)
         };
         set
@@ -66,7 +59,6 @@ public class MusicMeshGroup : MusicMeshItem
             else if (difficulty == Difficulty.Hard)      { Hard = value; }
             else if (difficulty == Difficulty.Expert)    { Expert = value; }
             else if (difficulty == Difficulty.Inferno)   { Inferno = value; }
-            else if (difficulty == Difficulty.WorldsEnd) { WorldsEnd = value; }
             else
             {
                 throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null);
@@ -102,12 +94,6 @@ public class MusicMeshGroup : MusicMeshItem
         if (Inferno != null)
         {
             Inferno.Bottom ??= Expert;
-            Inferno.Top ??= WorldsEnd;
-        }
-
-        if (WorldsEnd != null)
-        {
-            WorldsEnd.Bottom ??= Inferno;
         }
     }
 }

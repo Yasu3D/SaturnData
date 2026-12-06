@@ -69,6 +69,11 @@ public enum FolderBackgroundStyle
     /// Green triangles on a white-green background.
     /// </summary>
     Name = 11,
+    
+    /// <summary>
+    /// TODO
+    /// </summary>
+    WorldsEnd = 12,
 }
 
 /// <summary>
