@@ -455,7 +455,7 @@ internal static class FolderSorter
         // TODO: background/style
         FolderEntry folder = new()
         {
-            Name = "select_folder_title_favorites_worldsend",
+            Name = "select_folder_title_favorites",
             PrimaryColor = 0xFF000000,
             SecondaryColor = 0xFF03FEDD,
             Background = FolderBackgroundStyle.WorldsEnd,
