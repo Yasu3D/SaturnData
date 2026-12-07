@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using SaturnData.Notation.Core;
 
-namespace SaturnData.Content.Music;
+namespace SaturnData.Content.Lists.Music;
 
 /// <summary>
 /// A set of five <see cref="Entry">Entries</see>, one for each <see cref="Difficulty"/>.

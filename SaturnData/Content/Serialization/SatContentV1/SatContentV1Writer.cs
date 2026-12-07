@@ -4,7 +4,6 @@ using System.Text;
 using SaturnData.Content.Cosmetics;
 using SaturnData.Content.Cosmetics.NavigatorData;
 using SaturnData.Content.Items;
-using SaturnData.Content.Music;
 using SaturnData.Content.StageUp;
 using ConsoleColor = SaturnData.Content.Cosmetics.ConsoleColor;
 
@@ -30,7 +29,6 @@ public static class SatContentV1Writer
             SystemMusic => "SystemMusic",
             SystemSound => "SystemSound",
             Title => "Title",
-            Folder => "Folder",
             StageUpStage => "StageUpStage",
             _ => throw new ArgumentOutOfRangeException(nameof(contentItem)),
         };
@@ -195,13 +193,6 @@ public static class SatContentV1Writer
         if (contentItem is Title title)
         {
             sb.Append($"{"@MESSAGE",-16}{title.Message}\n");
-        }
-
-        if (contentItem is Folder folder)
-        {
-            sb.Append($"{"@COLOR",-16}{folder.PrimaryColor:X8}\n");
-            sb.Append($"{"@BACKGROUND",-16}{folder.Background}\n");
-            sb.Append($"{"@IMAGE",-16}{folder.ImagePath}\n");
         }
 
         if (contentItem is StageUpStage stageUpStage)

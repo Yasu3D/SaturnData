@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using SaturnData.Content.Cosmetics;
 using SaturnData.Content.Cosmetics.NavigatorData;
 using SaturnData.Content.Items;
-using SaturnData.Content.Music;
 using SaturnData.Content.StageUp;
 using SaturnData.Utilities;
 using ConsoleColor = SaturnData.Content.Cosmetics.ConsoleColor;
@@ -45,7 +44,6 @@ public static class SatContentV1Reader
                     "SystemMusic" => new SystemMusic(),
                     "SystemSound" => new SystemSound(),
                     "Title" => new Title(),
-                    "Folder" => new FolderSong(),
                     "StageUpStage" => new StageUpStage(),
                     _ => null,
                 };
@@ -223,31 +221,6 @@ public static class SatContentV1Reader
                 if (contentItem is Title title)
                 {
                     if (SerializationHelpers.ContainsKey(line, "@MESSAGE", out value)) { title.Message = value; }
-                }
-
-                if (contentItem is Folder folder)
-                {
-                    if (SerializationHelpers.ContainsKey(line, "@COLOR ", out value)) { folder.PrimaryColor = Convert.ToUInt32(value, 16); }
-                    else if (SerializationHelpers.ContainsKey(line, "@IMAGE ", out value)) { folder.ImagePath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@BACKGROUND ", out value))
-                    {
-                        folder.Background = value switch
-                        {
-                            "Checkers" => FolderBackgroundStyle.Checkers,
-                            "Triangles" => FolderBackgroundStyle.Triangles,
-                            "Circles" => FolderBackgroundStyle.Circles,
-                            "Sparkles" => FolderBackgroundStyle.Sparkles,
-                            "Arrows" => FolderBackgroundStyle.Arrows,
-                            "SquareMesh" => FolderBackgroundStyle.SquareMesh,
-                            "TrianglesMesh" => FolderBackgroundStyle.TrianglesMesh,
-                            "Stripes" => FolderBackgroundStyle.Stripes,
-                            "Dots" => FolderBackgroundStyle.Dots,
-                            "Stars" => FolderBackgroundStyle.Stars,
-                            "Level" => FolderBackgroundStyle.Level,
-                            "Name" => FolderBackgroundStyle.Name,
-                            _ => FolderBackgroundStyle.Checkers,
-                        };
-                    }
                 }
                 
                 if (contentItem is StageUpStage stageUpStage)
