@@ -19,7 +19,7 @@ internal static class SatV3Writer
     /// </remarks>
     internal static string ToString(Chart chart, NotationWriteArgs args)
     {
-        string prefix = $"# {args.ExportWatermark}\n{"@SAT_VERSION",-16}3\n\n";
+        string prefix = $"# {args.ExportWatermark}\n{"@SAT_VERSION",-18}  3\n\n";
         return prefix + ToString(null, chart, args);
     }
     
@@ -55,37 +55,44 @@ internal static class SatV3Writer
                 sb.Append($"# {args.ExportWatermark}\n");
             }
 
-            sb.Append($"{"@SAT_VERSION",-16}3\n");
+            sb.Append($"{"@SAT_VERSION",-18}  3\n");
             sb.Append('\n');
-            sb.Append($"{"@ID",-16}{entry.Id}\n");
-            sb.Append($"{"@TITLE",-16}{entry.Title}\n");
-            sb.Append($"{"@READING",-16}{entry.Reading}\n");
-            sb.Append($"{"@ARTIST",-16}{entry.Artist}\n");
-            sb.Append($"{"@BPM_MESSAGE",-16}{entry.BpmMessage}\n");
+            sb.Append($"{"@ID",-18}  {entry.Id}\n");
+            sb.Append($"{"@TITLE",-18}  {entry.Title}\n");
+            sb.Append($"{"@READING",-18}  {entry.Reading}\n");
+            sb.Append($"{"@ARTIST",-18}  {entry.Artist}\n");
+            sb.Append($"{"@BPM_MESSAGE",-18}  {entry.BpmMessage}\n");
             sb.Append('\n');
-            sb.Append($"{"@REVISION",-16}{entry.Revision}\n");
-            sb.Append($"{"@NOTES_DESIGNER",-16}{entry.NotesDesigner}\n");
-            sb.Append($"{"@DIFFICULTY",-16}{difficulty2String(entry.Difficulty)}\n");
-            sb.Append($"{"@LEVEL",-16}{entry.Level.ToString("0.0", CultureInfo.InvariantCulture)}\n");
-            sb.Append($"{"@CLEAR",-16}{entry.ClearThreshold.ToString("0.00", CultureInfo.InvariantCulture)}\n");
+            sb.Append($"{"@REVISION",-18}  {entry.Revision}\n");
+            sb.Append($"{"@NOTES_DESIGNER",-18}  {entry.NotesDesigner}\n");
+            sb.Append($"{"@DIFFICULTY",-18}  {difficulty2String(entry.Difficulty)}\n");
+            sb.Append($"{"@LEVEL",-18}  {entry.Level.ToString("0.0", CultureInfo.InvariantCulture)}\n");
+            sb.Append($"{"@CLEAR",-18}  {entry.ClearThreshold.ToString("0.00", CultureInfo.InvariantCulture)}\n");
             sb.Append('\n');
-            sb.Append($"{"@PREVIEW_BEGIN",-16}{entry.PreviewBegin.Measure,-4}{entry.PreviewBegin.Tick,-4}\n");
-            sb.Append($"{"@PREVIEW_END",-16}{entry.PreviewEnd.Measure,-4}{entry.PreviewEnd.Tick,-4}\n");
-            sb.Append($"{"@BACKGROUND",-16}{background2String(entry.Background)}\n");
+
+            if (entry.Difficulty == Difficulty.WorldsEnd)
+            {
+                sb.Append($"{"@WORLDS_END_SYMBOL",-18}  {entry.WorldsEndSymbol}\n");
+                sb.Append('\n');
+            }
+            
+            sb.Append($"{"@PREVIEW_BEGIN",-18}  {entry.PreviewBegin.Measure,-4}{entry.PreviewBegin.Tick,-4}\n");
+            sb.Append($"{"@PREVIEW_END",-18}  {entry.PreviewEnd.Measure,-4}{entry.PreviewEnd.Tick,-4}\n");
+            sb.Append($"{"@BACKGROUND",-18}  {background2String(entry.Background)}\n");
             sb.Append('\n');
-            sb.Append($"{"@JACKET",-16}{entry.JacketPath}\n");
-            sb.Append($"{"@AUDIO",-16}{entry.AudioPath}\n");
-            sb.Append($"{"@VIDEO",-16}{entry.VideoPath}\n");
-            sb.Append($"{"@AUDIO_OFFSET",-16}{(entry.AudioOffset / 1000).ToString("0.000000", CultureInfo.InvariantCulture)}\n");
-            sb.Append($"{"@VIDEO_OFFSET",-16}{(entry.VideoOffset / 1000).ToString("0.000000", CultureInfo.InvariantCulture)}\n");
+            sb.Append($"{"@JACKET",-18}  {entry.JacketPath}\n");
+            sb.Append($"{"@AUDIO",-18}  {entry.AudioPath}\n");
+            sb.Append($"{"@VIDEO",-18}  {entry.VideoPath}\n");
+            sb.Append($"{"@AUDIO_OFFSET",-18}  {(entry.AudioOffset / 1000).ToString("0.000000", CultureInfo.InvariantCulture)}\n");
+            sb.Append($"{"@VIDEO_OFFSET",-18}  {(entry.VideoOffset / 1000).ToString("0.000000", CultureInfo.InvariantCulture)}\n");
             sb.Append('\n');
-            sb.Append($"{"@END",-16}{entry.ChartEnd.Measure,-4}{entry.ChartEnd.Tick,-4}\n");
+            sb.Append($"{"@END",-18}  {entry.ChartEnd.Measure,-4}{entry.ChartEnd.Tick,-4}\n");
             sb.Append('\n');
-            sb.Append($"{"@TUTORIAL",-16}{bool2String(entry.TutorialMode)}\n");
-            sb.Append($"{"@AUTO_READING",-16}{bool2String(entry.AutoReading)}\n");
-            sb.Append($"{"@AUTO_BPM_MSG",-16}{bool2String(entry.AutoBpmMessage)}\n");
-            sb.Append($"{"@AUTO_CLEAR",-16}{bool2String(entry.AutoClearThreshold)}\n");
-            sb.Append($"{"@AUTO_END",-16}{bool2String(entry.AutoChartEnd)}\n");
+            sb.Append($"{"@TUTORIAL",-18}  {bool2String(entry.TutorialMode)}\n");
+            sb.Append($"{"@AUTO_READING",-18}  {bool2String(entry.AutoReading)}\n");
+            sb.Append($"{"@AUTO_BPM_MSG",-18}  {bool2String(entry.AutoBpmMessage)}\n");
+            sb.Append($"{"@AUTO_CLEAR",-18}  {bool2String(entry.AutoClearThreshold)}\n");
+            sb.Append($"{"@AUTO_END",-18}  {bool2String(entry.AutoChartEnd)}\n");
             sb.Append('\n');
         }
         catch (Exception ex)

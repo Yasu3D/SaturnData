@@ -179,8 +179,6 @@ public class NavigatorWriting : ISctSerializable
         
         // Return no message found.
         return NavigatorLine.NoMessageFound(key);
-
-        
     }
     
     private static readonly Regex NavigatorLineRegex = new(@"""(.*)""\s+""(.*)""\s+([0-9.]+)\s+(TRUE|FALSE)\s+([a-zA-Z]+)");

@@ -312,9 +312,14 @@ public class Entry
     /// The number of stars to display in song select, to indicate the difficulty of a WORLD'S END chart.
     /// </summary>
     public int WorldsEndStars => (int)Math.Ceiling(Level / 3);
-    
-    
-    
+
+    /// <summary>
+    /// Returns a row of Unicode stars <c>★</c> with the same count as <see cref="WorldsEndStars"/>.<br/>
+    /// Returns '-' if chart file does not exist.
+    /// </summary>
+    public string WorldsEndStarString => Exists ? new('\u2605', WorldsEndStars) : "-";
+
+
     /// <summary>
     /// The timestamp the chart preview starts at. Must be less than <see cref="PreviewEnd"/>.
     /// </summary>
