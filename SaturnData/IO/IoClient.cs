@@ -1,27 +1,243 @@
 using System;
-using System.Drawing;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SaturnData.IO.Messages;
+using SaturnData.IO.Components;
 
 namespace SaturnData.IO;
 
-// TODO: index math for controller might be wrong
 /// <summary>
 /// A basic implementation of a TCP client to connect to the SATURN I/O server. 
 /// </summary>
 public class IoClient
 {
-    // TODO: handle server closing properly.
+    /// <summary>
+    /// The current state of the Controller Input.
+    /// </summary>
+    public ControllerInputComponent ControllerInput { get; } = new();
+    /// <summary>
+    /// The current state of the Controller Colors.
+    /// </summary>
+    public ControllerColorComponent ControllerColor { get; } = new();
     
+    /// <summary>
+    /// The current state of the Panel Input.
+    /// </summary>
+    public PanelInputComponent PanelInput { get; } = new();
+    /// <summary>
+    /// The current state of the Panel Colors.
+    /// </summary>
+    public PanelColorComponent PanelColor { get; } = new();
+    
+    /// <summary>
+    /// The current state of the Reader Input.
+    /// </summary>
+    public ReaderInputComponent ReaderInput { get; } = new();
+    /// <summary>
+    /// The current state of the Reader Colors.
+    /// </summary>
+    public ReaderColorComponent ReaderColor { get; } = new();
+    
+    /// <summary>
+    /// The name of the external application that was reported to this <see cref="IoClient"/>.
+    /// </summary>
+    public string ServerApplicationName { get; private set; } = "";
+    
+    private Socket? connection;
+    private bool isHandshakeCompleted = false;
+    
+    /// <summary>
+    /// Attempts to connect to an <see cref="IoServer"/> within a specified time, using its default Address and Port.
+    /// </summary>
+    /// <param name="timeout">The time to wait until the connection attempt is aborted.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe.</param>
+    /// <returns><c>true</c> if the connection is successful.</returns>
+    public async Task<bool> Connect(TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        Disconnect();
+        
+        Console.WriteLine("Attempting to connect...");
+        connection = new(SocketType.Stream, ProtocolType.Tcp);
+        
+        Task connectionTask = connection.ConnectAsync(new IPEndPoint(IoServer.Address, IoServer.Port));
+        Task timeoutTask = Task.Delay(timeout);
+        while (!connectionTask.IsCompleted && !timeoutTask.IsCompleted && !cancellationToken.IsCancellationRequested)
+        {
+            await Task.Yield();
+        }
+        
+        if (!connectionTask.IsCompleted || timeoutTask.IsCompleted || cancellationToken.IsCancellationRequested)
+        {
+            Console.WriteLine("Connection attempt failed, timed out or was canceled.");
+            
+            Disconnect();
+            return false;
+        }
+        
+        Console.WriteLine("Connection successful, attempting handshake...");
+
+        Task<bool> handshakeTask = handshake();
+        while (!handshakeTask.IsCompleted && !timeoutTask.IsCompleted && !cancellationToken.IsCancellationRequested)
+        {
+            await Task.Yield();
+        }
+        
+        if (!handshakeTask.IsCompleted || handshakeTask.Result == false || timeoutTask.IsCompleted || cancellationToken.IsCancellationRequested)
+        {
+            Console.WriteLine("Connection attempt failed, timed out or was canceled.");
+            
+            Disconnect();
+            return false;
+        }
+        
+        Console.WriteLine("Handshake successful, beginning standard communication.");
+
+        isHandshakeCompleted = true;
+        ReceiveLoop();
+        return true;
+
+        async Task<bool> handshake()
+        {
+            try
+            {
+                byte[] buffer = new byte[2048];
+                int read;
+                
+                // -- Send Ping --
+                await Send(PingMessage);
+
+                // -- Receive Pong --
+                read = await connection.ReceiveAsync(buffer, SocketFlags.None, cancellationToken);
+                if (read < 3 || buffer[0] != (byte)IoMessageType.Pong)
+                {
+                    throw new("Handshake failed: No 'Pong' message was received.");
+                }
+
+                // -- Set Application Name --
+                try
+                {
+                    ServerApplicationName = Encoding.ASCII.GetString(buffer[3..]);
+                }
+                catch
+                {
+                    throw new("Handshake failed: Could not read application name.");
+                }
+
+                // -- Send Initialize --
+                await Send(InitializeMessage);
+
+                // -- Receive Ready --
+                read = await connection.ReceiveAsync(buffer, SocketFlags.None, cancellationToken);
+                if (read != 4 || buffer[0] != (byte)IoMessageType.Ready)
+                {
+                    throw new("Handshake failed: No 'Ready' message was received.");
+                }
+
+                bool success = buffer[3] == 0xFF;
+                if (!success)
+                {
+                    throw new("Handshake failed: Initialization was unsuccessful.");
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Closes any ongoing connection to an <see cref="IoServer"/>.
+    /// </summary>
+    public async void Disconnect()
+    {
+        await Send(DisconnectedMessage);
+        
+        isHandshakeCompleted = false;
+        
+        connection?.Dispose();
+        connection = null;
+    }
+    
+    /// <summary>
+    /// Sends encoded data to the connected <see cref="IoServer"/>.
+    /// </summary>
+    /// <param name="data">The data to send.</param>
+    private async Task Send(byte[] data)
+    {
+        if (connection == null)
+        {
+            Console.WriteLine("Data could not be sent. Not connected.");
+            return;
+        }
+
+        try { await connection.SendAsync(data, SocketFlags.None); }
+        catch (SocketException) { }
+    }
+    
+    /// <summary>
+    /// Serializes and sends encoded data to the connected <see cref="IoClient"/>
+    /// </summary>
+    /// <param name="component">The component state to serialize and send.</param>
+    public async Task Send(IoComponent component)
+    {
+        if (!isHandshakeCompleted) return;
+        if (connection == null)
+        {
+            Console.WriteLine("Data could not be sent. Not connected.");
+            return;
+        }
+
+        try { await connection.SendAsync(component.ToBytes(), SocketFlags.None); }
+        catch (SocketException) { }
+    }
+    
+    private async void ReceiveLoop()
+    {
+        byte[] buffer = new byte[2048];
+        while (connection != null && connection.Connected)
+        {
+            try
+            {
+                int read = await connection.ReceiveAsync(buffer, SocketFlags.None);
+                string message = Encoding.ASCII.GetString(buffer[..read]);
+
+                Console.WriteLine("Data Received! Data is:");
+                Console.WriteLine(message);
+            }
+            catch (SocketException)
+            {
+                Disconnect();
+                return;
+            }
+        }
+    }
+
+    private static byte[] PingMessage
+    {
+        get
+        {
+            byte[] payload = Encoding.ASCII.GetBytes("SATURN");
+            return [ (byte)IoMessageType.Ping, .. BitConverter.GetBytes((ushort)payload.Length), ..payload ];
+        }
+    }
+
+    private static byte[] DisconnectedMessage => [ (byte)IoMessageType.Disconnected, 0x00, 0x00 ];
+
+    private static byte[] InitializeMessage => [ (byte)IoMessageType.Initialize, 0x00, 0x00 ];
+
+    /*
+
     /// <summary>
     /// Invoked whenever the card reader reports a card scan.
     /// </summary>
     public event EventHandler<(bool, string)> CardScanned;
-    
+
     /// <summary>
     /// The last known state of the <c>Test</c> button, as reported by the <see cref="IoServer"/>.
     /// </summary>
@@ -41,19 +257,19 @@ public class IoClient
     /// The last known state of the <c>Volume Down</c> button, as reported by the <see cref="IoServer"/>.
     /// </summary>
     public bool VolumeDown { get; private set; }
-    
+
     /// <summary>
     /// The last known state of the input segments, as reported by the <see cref="IoServer"/>.
     /// </summary>
     public bool[,] Segments = new bool[60, 4];
 
     private bool isReceivingData;
-    
+
     private TcpClient? client = null;
-    
+
     private static NetworkStream? stream = null;
     private static readonly byte[] Buffer = new byte[2048];
-    
+
     /// <summary>
     /// Tries to connect to an <see cref="IoServer"/>.
     /// </summary>
@@ -64,10 +280,10 @@ public class IoClient
     {
         // TODO: explicitly disconnect
         CleanUpNetworkResources();
-        
+
         TcpClient? newClient = null;
         NetworkStream? newStream = null;
-        
+
         try
         {
             newClient = new();
@@ -88,15 +304,15 @@ public class IoClient
             }
 
             newStream = newClient.GetStream();
-            
+
             byte[] buffer = new byte[Buffer.Length];
             newClient.SendBufferSize = Buffer.Length;
             newClient.ReceiveBufferSize = Buffer.Length;
-            
+
             // Ping
             byte[] data = new PingMessage().ToBytes();
             await newStream.WriteAsync(data, 0, data.Length);
-            
+
             // Pong
             await newStream.ReadAsyncExactly(buffer, 0, 3);
             IoMessageType messageType = (IoMessageType)buffer[0];
@@ -105,15 +321,15 @@ public class IoClient
             {
                 throw new();
             }
-            
+
             // Initialize
             data = new InitializeMessage().ToBytes();
             await newStream.WriteAsync(data, 0, data.Length);
-            
+
             // Ready
             await newStream.ReadAsyncExactly(buffer, 0, 3);
             messageType = (IoMessageType)buffer[0];
-            
+
             if (messageType != IoMessageType.Ready)
             {
                 throw new();
@@ -121,7 +337,7 @@ public class IoClient
 
             client = newClient;
             stream = newStream;
-            
+
             return true;
         }
         catch (Exception ex)
@@ -131,12 +347,12 @@ public class IoClient
 
             newStream?.Close();
             newClient?.Close();
-            
+
             return false;
         }
     }
-    
-    
+
+
     /// <summary>
     /// Writes the specified data to the <see cref="client">TcpClient</see>'s <see cref="NetworkStream"/>.
     /// </summary>
@@ -169,12 +385,12 @@ public class IoClient
         if (stream == null || !stream.DataAvailable) return;
 
         isReceivingData = true;
-        
+
         try
         {
             await stream.ReadAsyncExactly(Buffer, 0, 1);
             IoMessageType messageType = (IoMessageType)Buffer[0];
-            
+
             if (messageType == IoMessageType.ControllerInput)
             {
                 await stream.ReadAsyncExactly(Buffer, 0, 2);
@@ -195,7 +411,7 @@ public class IoClient
                 ushort messageLength = BitConverter.ToUInt16(Buffer, 0);
 
                 await stream.ReadAsyncExactly(Buffer, 0, messageLength);
-                
+
                 Test = Buffer[0] > 0;
                 Service = Buffer[1] > 0;
                 VolumeUp = Buffer[2] > 0;
@@ -270,8 +486,8 @@ public class IoClient
     {
         Send(new ReaderColorMessage(color).ToBytes());
     }
-    
-    
+
+
     /// <summary>
     /// Cleans up everything network-related.
     /// </summary>
@@ -279,7 +495,7 @@ public class IoClient
     {
         client?.Close();
         client = null;
-        
+
         stream?.Close();
         stream = null;
     }
@@ -293,7 +509,7 @@ public class IoClient
         Service = false;
         VolumeUp = false;
         VolumeDown = false;
-        
+
         Segments = new bool[60, 4];
-    }
+    }*/
 }

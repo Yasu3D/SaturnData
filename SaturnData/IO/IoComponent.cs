@@ -1,3 +1,5 @@
+using System.Net.Sockets;
+
 namespace SaturnData.IO;
 
 /// <summary>
@@ -14,54 +16,88 @@ public enum IoMessageType : byte
     /// From: Client (SATURN)<br/>
     /// Initial connection message.
     /// </summary>
-    Ping = 0b_00000000,
+    Ping = 0b_0111_0000,
     /// <summary>
     /// From: Server (External Software)<br/>
     /// Initial connection message.
     /// </summary>
-    Pong = 0b_10000000,
+    Pong = 0b_1111_0000,
+    
+    /// <summary>
+    /// From: Client (SATURN)<br/>
+    /// The client has disconnected.
+    /// </summary>
+    Disconnected = 0b_0111_0001,
+    /// <summary>
+    /// From: Server (External Software)<br/>
+    /// The server has stopped running.
+    /// </summary>
+    Stopped = 0b_1111_0001,
     
     /// <summary>
     /// From: Client (SATURN)<br/>
     /// Request to initialize hardware.
     /// </summary>
-    Initialize = 0b_00000001,
+    Initialize = 0b_0111_0010,
     /// <summary>
     /// From: Server (External Software)<br/>
     /// Hardware initialization is complete, ready to receive data.
     /// </summary>
-    Ready      = 0b_10000001,
+    Ready      = 0b_1111_0010,
     
     /// <summary>
     /// From: Server (External Software)<br/>
     /// Updates the LED colors of the controller.
     /// </summary>
-    ControllerColor = 0b_00000010,
+    ControllerColor = 0b_0111_0011,
     /// <summary>
     /// From: Client (SATURN)<br/>
     /// Reports the input state of the controller.
     /// </summary>
-    ControllerInput = 0b_10000010,
+    ControllerInput = 0b_1111_0011,
     
     /// <summary>
     /// From: Server (External Software)<br/>
     /// Updates the LED colors of the I/O panel.
     /// </summary>
-    PanelColor = 0b_00000011,
+    PanelColor = 0b_0111_0100,
     /// <summary>
     /// From: Client (SATURN)<br/>
     /// Reports the input state of the I/O panel buttons.
     /// </summary>
-    PanelInput = 0b_10000011,
+    PanelInput = 0b_1111_0100,
     
     /// <summary>
     /// From: Server (External Software)<br/>
     /// Updates the LED colors of the card reader.
     /// </summary>
-    ReaderColor = 0b_00000100,
+    ReaderColor = 0b_0111_0101,
     /// <summary>
     /// From: Client (SATURN)<br/>
     /// Reports a card reader scan.
     /// </summary>
-    ReaderInput = 0b_10000100,
+    ReaderInput = 0b_1111_0101,
+}
+
+/// <summary>
+/// Represents a part of the SATURN Input and Output systems.
+/// </summary>
+public abstract class IoComponent
+{
+    /// <summary>
+    /// The type of I/O message that represents the state of this <see cref="IoComponent"/>.
+    /// </summary>
+    public abstract IoMessageType MessageType { get; }
+
+    /// <summary>
+    /// Serializes the state of this <see cref="IoComponent"/> as bytes to send through the Server and Client <see cref="Socket">Sockets</see>
+    /// </summary>
+    /// <returns>An array of bytes representing the state of the <see cref="IoComponent"/>.</returns>
+    public abstract byte[] ToBytes();
+    
+    /// <summary>
+    /// Deserializes and applies data to the state of this <see cref="IoComponent"/>. 
+    /// </summary>
+    /// <param name="data">The data to deserialize and apply.</param>
+    public abstract void FromBytes(byte[] data);
 }
