@@ -11,11 +11,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b76e8e40-46cf-4469-a20d-5a89a6a47041" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/ControllerColorComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/ControllerColorComponent.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/ControllerInputComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/ControllerInputComponent.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/PanelColorComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/PanelColorComponent.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/PanelInputComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/PanelInputComponent.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/ReaderColorComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/ReaderColorComponent.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Components/ReaderInputComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/Components/ReaderInputComponent.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoClient.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/IoClient.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoHelpers.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoMessageType.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoComponent.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/IoComponent.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoServer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/IoServer.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/Notation/Notes/HoldNote.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Notation/Notes/HoldNote.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

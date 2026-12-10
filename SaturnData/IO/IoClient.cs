@@ -2,7 +2,6 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using SaturnData.IO.Components;
 
@@ -51,44 +50,48 @@ public class IoClient
     /// <summary>
     /// Attempts to connect to an <see cref="IoServer"/> within a specified time, using its default Address and Port.
     /// </summary>
-    /// <param name="timeout">The time to wait until the connection attempt is aborted.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe.</param>
     /// <returns><c>true</c> if the connection is successful.</returns>
-    public async Task<bool> Connect(TimeSpan timeout, CancellationToken cancellationToken = default)
+    public async Task<bool> Connect()
     {
-        Disconnect();
-        
-        Console.WriteLine("Attempting to connect...");
+        await Disconnect(true);
+
         connection = new(SocketType.Stream, ProtocolType.Tcp);
-        
-        Task connectionTask = connection.ConnectAsync(new IPEndPoint(IoServer.Address, IoServer.Port));
-        Task timeoutTask = Task.Delay(timeout);
-        while (!connectionTask.IsCompleted && !timeoutTask.IsCompleted && !cancellationToken.IsCancellationRequested)
+        await connection.ConnectAsync(new IPEndPoint(IoServer.Address, IoServer.Port));
+
+        if (!connection.Connected)
         {
-            await Task.Yield();
-        }
-        
-        if (!connectionTask.IsCompleted || timeoutTask.IsCompleted || cancellationToken.IsCancellationRequested)
-        {
-            Console.WriteLine("Connection attempt failed, timed out or was canceled.");
+            Console.WriteLine("Connection attempt failed.");
             
-            Disconnect();
+            await Disconnect(false);
             return false;
         }
         
+        //Console.WriteLine("Attempting to connect...");
+        //connection = new(SocketType.Stream, ProtocolType.Tcp);
+        //
+        //Task connectionTask = connection.ConnectAsync(new IPEndPoint(IoServer.Address, IoServer.Port));
+        //Task timeoutTask = Task.Delay(timeout, cancellationToken);
+        //while (!connectionTask.IsCompleted && !timeoutTask.IsCompleted && !cancellationToken.IsCancellationRequested)
+        //{
+        //    await Task.Yield();
+        //}
+        //
+        //if (!connectionTask.IsCompleted || !connection.Connected || timeoutTask.IsCompleted || cancellationToken.IsCancellationRequested)
+        //{
+        //    Console.WriteLine("Connection attempt failed, timed out or was canceled.");
+        //    
+        //    await Disconnect(false);
+        //    return false;
+        //}
+        
         Console.WriteLine("Connection successful, attempting handshake...");
 
-        Task<bool> handshakeTask = handshake();
-        while (!handshakeTask.IsCompleted && !timeoutTask.IsCompleted && !cancellationToken.IsCancellationRequested)
+        bool result = await handshake();
+        if (result == false)
         {
-            await Task.Yield();
-        }
-        
-        if (!handshakeTask.IsCompleted || handshakeTask.Result == false || timeoutTask.IsCompleted || cancellationToken.IsCancellationRequested)
-        {
-            Console.WriteLine("Connection attempt failed, timed out or was canceled.");
+            Console.WriteLine("Handshake attempt failed.");
             
-            Disconnect();
+            await Disconnect(false);
             return false;
         }
         
@@ -109,7 +112,7 @@ public class IoClient
                 await Send(PingMessage);
 
                 // -- Receive Pong --
-                read = await connection.ReceiveAsync(buffer, SocketFlags.None, cancellationToken);
+                read = await connection.ReceiveAsync(buffer, SocketFlags.None);
                 if (read < 3 || buffer[0] != (byte)IoMessageType.Pong)
                 {
                     throw new("Handshake failed: No 'Pong' message was received.");
@@ -129,7 +132,7 @@ public class IoClient
                 await Send(InitializeMessage);
 
                 // -- Receive Ready --
-                read = await connection.ReceiveAsync(buffer, SocketFlags.None, cancellationToken);
+                read = await connection.ReceiveAsync(buffer, SocketFlags.None);
                 if (read != 4 || buffer[0] != (byte)IoMessageType.Ready)
                 {
                     throw new("Handshake failed: No 'Ready' message was received.");
@@ -154,14 +157,25 @@ public class IoClient
     /// <summary>
     /// Closes any ongoing connection to an <see cref="IoServer"/>.
     /// </summary>
-    public async void Disconnect()
+    public async Task Disconnect()
     {
-        await Send(DisconnectedMessage);
+        await Disconnect(true);
+    }
+
+    private async Task Disconnect(bool notify)
+    {
+        if (notify)
+        {
+            await Send(ClientDisconnected);
+            await Task.Delay(50);
+        }
         
         isHandshakeCompleted = false;
         
         connection?.Dispose();
         connection = null;
+        
+        Console.WriteLine("Client has disconnected from the server.");
     }
     
     /// <summary>
@@ -187,14 +201,7 @@ public class IoClient
     public async Task Send(IoComponent component)
     {
         if (!isHandshakeCompleted) return;
-        if (connection == null)
-        {
-            Console.WriteLine("Data could not be sent. Not connected.");
-            return;
-        }
-
-        try { await connection.SendAsync(component.ToBytes(), SocketFlags.None); }
-        catch (SocketException) { }
+        await Send(component.ToBytes());
     }
     
     private async void ReceiveLoop()
@@ -205,14 +212,48 @@ public class IoClient
             try
             {
                 int read = await connection.ReceiveAsync(buffer, SocketFlags.None);
-                string message = Encoding.ASCII.GetString(buffer[..read]);
+                if (read == 0) continue;
+                
+                Console.WriteLine("Data Received!");
 
-                Console.WriteLine("Data Received! Data is:");
-                Console.WriteLine(message);
+                IoMessageType messageType = (IoMessageType)buffer[0];
+                ushort length = BitConverter.ToUInt16(buffer, 1);
+
+                if (messageType == IoMessageType.ControllerInput && length == 240)
+                {
+                    Console.WriteLine("Controller Input!");
+                    ControllerInput.FromBytes(buffer[..read]);
+                    continue;
+                }
+
+                if (messageType == IoMessageType.PanelInput && length == 4)
+                {
+                    PanelInput.FromBytes(buffer[..read]);
+                    continue;
+                }
+
+                if (messageType == IoMessageType.ReaderInput && length >= 1)
+                {
+                    ReaderInput.FromBytes(buffer[..read]);
+                    
+                    Console.WriteLine($"{ReaderInput.Success} {ReaderInput.CardId}");
+                    
+                    continue;
+                }
+
+                if (messageType == IoMessageType.ServerDisconnected)
+                {
+                    await Disconnect(false);
+                }
             }
             catch (SocketException)
             {
-                Disconnect();
+                await Disconnect(false);
+                return;
+            }
+            catch (ObjectDisposedException)
+            {
+                await Disconnect(false);
                 return;
             }
         }
@@ -226,9 +267,9 @@ public class IoClient
             return [ (byte)IoMessageType.Ping, .. BitConverter.GetBytes((ushort)payload.Length), ..payload ];
         }
     }
-
-    private static byte[] DisconnectedMessage => [ (byte)IoMessageType.Disconnected, 0x00, 0x00 ];
-
+    
+    private static byte[] ClientDisconnected => [ (byte)IoMessageType.ClientDisconnected, 0x00, 0x00 ];
+    
     private static byte[] InitializeMessage => [ (byte)IoMessageType.Initialize, 0x00, 0x00 ];
 
     /*

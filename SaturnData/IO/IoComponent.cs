@@ -25,14 +25,14 @@ public enum IoMessageType : byte
     
     /// <summary>
     /// From: Client (SATURN)<br/>
-    /// The client has disconnected.
+    /// The client has disconnected from the server.
     /// </summary>
-    Disconnected = 0b_0111_0001,
+    ClientDisconnected = 0b_0111_0001,
     /// <summary>
     /// From: Server (External Software)<br/>
-    /// The server has stopped running.
+    /// The server has disconnected the client.
     /// </summary>
-    Stopped = 0b_1111_0001,
+    ServerDisconnected = 0b_1111_0001,
     
     /// <summary>
     /// From: Client (SATURN)<br/>
@@ -89,6 +89,11 @@ public abstract class IoComponent
     /// </summary>
     public abstract IoMessageType MessageType { get; }
 
+    /// <summary>
+    /// The length of the payload, once the component's state has been serialized.
+    /// </summary>
+    public abstract ushort PayloadLength { get; }
+    
     /// <summary>
     /// Serializes the state of this <see cref="IoComponent"/> as bytes to send through the Server and Client <see cref="Socket">Sockets</see>
     /// </summary>

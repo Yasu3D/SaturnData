@@ -103,8 +103,7 @@ public class IoServer
             bool success = await handshake(connection);
             if (!success)
             {
-                connection?.Dispose();
-                connection = null;
+                await Disconnect(false);
                 
                 Console.WriteLine("Handshake was unsuccessful, connection closed.");
                 continue;
@@ -160,18 +159,37 @@ public class IoServer
     /// </summary>
     public async void Stop()
     {
-        await Send(StoppedMessage);
-        
         isRunning = false;
         isHandshakeCompleted = false;
-        
-        connection?.Dispose();
-        connection = null;
+
+        await Disconnect(true);
         
         listener?.Dispose();
         listener = null;
     }
 
+    /// <summary>
+    /// Disconnects the current <see cref="IoClient"/>.
+    /// </summary>
+    public async Task Disconnect()
+    {
+        await Disconnect(true);
+    }
+
+    private async Task Disconnect(bool notify)
+    {
+        if (notify)
+        {
+            await Send(ServerDisconnectedMessage);
+            await Task.Delay(50);
+        }
+        
+        connection?.Dispose();
+        connection = null;
+        
+        Console.WriteLine("Client has been disconnected.");
+    }
+    
     /// <summary>
     /// Sends encoded data to the connected <see cref="IoClient"/>.
     /// </summary>
@@ -195,14 +213,7 @@ public class IoServer
     public async Task Send(IoComponent component)
     {
         if (!isHandshakeCompleted) return;
-        if (connection == null)
-        {
-            Console.WriteLine("Data could not be sent. Not connected.");
-            return;
-        }
-
-        try { await connection.SendAsync(component.ToBytes(), SocketFlags.None); }
-        catch (SocketException) { }
+        await Send(component.ToBytes());
     }
     
     private async Task ReceiveLoop()
@@ -213,17 +224,45 @@ public class IoServer
             try
             {
                 int read = await connection.ReceiveAsync(buffer, SocketFlags.None);
-                string message = Encoding.ASCII.GetString(buffer[..read]);
+                if (read == 0) continue;
+                
+                Console.WriteLine("Data Received!");
+                
+                IoMessageType messageType = (IoMessageType)buffer[0];
+                ushort length = BitConverter.ToUInt16(buffer, 1);
 
-                Console.WriteLine("Data Received! Data is:");
-                Console.WriteLine(message);
+                if (messageType == IoMessageType.ControllerColor && length == 1440)
+                {
+                    ControllerColor.FromBytes(buffer[..read]);
+                    continue;
+                }
+
+                if (messageType == IoMessageType.PanelColor && length == 3)
+                {
+                    PanelColor.FromBytes(buffer[..read]);
+                    continue;
+                }
+                
+                if (messageType == IoMessageType.ReaderColor && length == 3)
+                {
+                    ReaderColor.FromBytes(buffer[..read]);
+                    continue;
+                }
+
+                if (messageType == IoMessageType.ClientDisconnected)
+                {
+                    await Disconnect(false);
+                }
             }
             catch (SocketException)
             {
-                connection?.Dispose();
-                connection = null;
-                
+                await Disconnect(false);
                 break;
+            }
+            catch (ObjectDisposedException)
+            {
+                await Disconnect(false);
+                return;
             }
         }
     }
@@ -242,9 +281,9 @@ public class IoServer
             return [ (byte)IoMessageType.Pong, .. BitConverter.GetBytes((ushort)payload.Length), ..payload ];
         }
     }
-
-    private static byte[] StoppedMessage => [ (byte)IoMessageType.Stopped, 0x00, 0x00 ];
-
+    
+    private static byte[] ServerDisconnectedMessage => [ (byte)IoMessageType.ServerDisconnected, 0x00, 0x00 ];
+    
     private static byte[] ReadyMessage(bool success) => [ (byte)IoMessageType.Ready, 0x00, 0x01, (byte)(success ? 0xFF : 0x00) ];
     
     /*
