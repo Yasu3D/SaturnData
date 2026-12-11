@@ -7,6 +7,7 @@ using SaturnData.IO.Components;
 
 namespace SaturnData.IO;
 
+// TODO:
 /// <summary>
 /// A basic implementation of a TCP server to connect to the SATURN I/O client. 
 /// </summary>
@@ -105,7 +106,7 @@ public class IoServer
             {
                 await Disconnect(false);
                 
-                Console.WriteLine("Handshake was unsuccessful, connection closed.");
+                Console.WriteLine("ERROR: Handshake was unsuccessful, connection closed.");
                 continue;
             }
             
@@ -126,7 +127,7 @@ public class IoServer
                     read = await c.ReceiveAsync(buffer, SocketFlags.None);
                     if (read != 9 || buffer[0] != (byte)IoMessageType.Ping)
                     {
-                        throw new("Handshake failed: No 'Ping' message was received.");
+                        throw new("ERROR: Handshake failed: No 'Ping' message was received.");
                     }
                     
                     // -- Send Pong --
@@ -136,12 +137,12 @@ public class IoServer
                     read = await c.ReceiveAsync(buffer, SocketFlags.None);
                     if (read != 3 || buffer[0] != (byte)IoMessageType.Initialize)
                     {
-                        throw new("Handshake failed: No 'Initialize' message was received.");
+                        throw new("ERROR: Handshake failed: No 'Initialize' message was received.");
                     }
 
                     // -- Send Ready --
-                    bool initializationSuccessful = await InitializeHardware();
-                    await Send(ReadyMessage(initializationSuccessful));
+                    IoHardwareInitResult initResult = await InitializeHardware();
+                    await Send(ReadyMessage(initResult));
 
                     return true;
                 }
@@ -279,10 +280,10 @@ public class IoServer
     }
 
     /// <summary>
-    /// Initializes the associated hardware during the handshake, before sending the <c>Ready</c> message.
+    /// Initializes any associated hardware during the handshake, before sending the <c>Ready</c> message.
     /// </summary>
-    /// <returns><c>true</c> if hardware initialization was successful, <c>false</c> if unsuccessful.</returns>
-    protected virtual Task<bool> InitializeHardware() => Task.FromResult(true);
+    /// <returns>A (bool, bool) tuple, where <c>true</c> for each component means hardware initialization was successful, and <c>false</c> means it was unsuccessful.</returns>
+    protected virtual Task<IoHardwareInitResult> InitializeHardware() => Task.FromResult(new IoHardwareInitResult(true, true));
 
     private byte[] PongMessage
     {
@@ -295,5 +296,14 @@ public class IoServer
     
     private static byte[] ServerDisconnectedMessage => [ (byte)IoMessageType.ServerDisconnected, 0x00, 0x00 ];
     
-    private static byte[] ReadyMessage(bool success) => [ (byte)IoMessageType.Ready, 0x00, 0x01, (byte)(success ? 0xFF : 0x00) ];
+    private static byte[] ReadyMessage(IoHardwareInitResult result)
+    {
+        return
+        [
+            (byte)IoMessageType.Ready, 
+            0x00, 0x02,
+            (byte)(result.IsInputHardwareInitialized ? 0xFF : 0x00),
+            (byte)(result.IsColorHardwareInitialized ? 0xFF : 0x00),
+        ];
+    }
 }

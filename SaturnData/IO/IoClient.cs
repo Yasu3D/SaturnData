@@ -51,7 +51,7 @@ public class IoClient
     /// Attempts to connect to an <see cref="IoServer"/> within a specified time, using its default Address and Port.
     /// </summary>
     /// <returns><c>true</c> if the connection is successful.</returns>
-    public async Task<bool> Connect()
+    public async Task<(bool success, IoHardwareInitResult hardware)> Connect()
     {
         try
         {
@@ -62,36 +62,41 @@ public class IoClient
 
             if (!connection.Connected)
             {
-                Console.WriteLine("Connection attempt failed.");
-
-                await Disconnect(false);
-                return false;
+                throw new("Connection attempt failed.");
             }
 
             Console.WriteLine("Connection successful, attempting handshake...");
 
-            bool result = await handshake();
-            if (result == false)
+            (bool success, IoHardwareInitResult hardware) result = await handshake();
+            if (result.success == false)
             {
-                Console.WriteLine("Handshake attempt failed.");
+                throw new("ERROR: Handshake attempt failed.");
+            }
 
-                await Disconnect(false);
-                return false;
+            if (result.hardware.IsInputHardwareInitialized == false)
+            {
+                throw new("ERROR: Input hardware failed to initialize.");
+            }
+
+            if (result.hardware.IsColorHardwareInitialized == false)
+            {
+                Console.WriteLine("WARNING: Color hardware failed to initialize.");
             }
 
             Console.WriteLine("Handshake successful, beginning standard communication.");
 
             isHandshakeCompleted = true;
             ReceiveLoop();
-            return true;
+            return new();
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex);
-            return false;
+            await Disconnect(false);
+            return (false, new(false, false));
         }
 
-        async Task<bool> handshake()
+        async Task<(bool success, IoHardwareInitResult hardware)> handshake()
         {
             try
             {
@@ -105,7 +110,7 @@ public class IoClient
                 read = await connection.ReceiveAsync(buffer, SocketFlags.None);
                 if (read < 3 || buffer[0] != (byte)IoMessageType.Pong)
                 {
-                    throw new("Handshake failed: No 'Pong' message was received.");
+                    throw new("ERROR: Handshake failed: Server response invalid. No 'Pong' message was received.");
                 }
 
                 // -- Set Application Name --
@@ -115,7 +120,7 @@ public class IoClient
                 }
                 catch
                 {
-                    throw new("Handshake failed: Could not read application name.");
+                    throw new("ERROR: Handshake failed: Could not read application name.");
                 }
 
                 // -- Send Initialize --
@@ -123,23 +128,24 @@ public class IoClient
 
                 // -- Receive Ready --
                 read = await connection.ReceiveAsync(buffer, SocketFlags.None);
-                if (read != 4 || buffer[0] != (byte)IoMessageType.Ready)
+                if (read != 5 || buffer[0] != (byte)IoMessageType.Ready)
                 {
-                    throw new("Handshake failed: No 'Ready' message was received.");
+                    throw new("ERROR: Handshake failed: Server response invalid. No 'Ready' message was received.");
                 }
 
-                bool success = buffer[3] == 0xFF;
-                if (!success)
+                bool isInputInitialized = buffer[3] == 0xFF;
+                bool isColorInitialized = buffer[4] == 0xFF;
+                if (!isInputInitialized && !isColorInitialized)
                 {
-                    throw new("Handshake failed: Initialization was unsuccessful.");
+                    throw new("ERROR: Handshake failed: Hardware initialization was unsuccessful.");
                 }
 
-                return true;
+                return new(true, new(isInputInitialized, isColorInitialized));
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
-                return false;
+                return new(false, new(false, false));
             }
         }
     }
