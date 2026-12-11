@@ -87,7 +87,7 @@ public class IoClient
 
             isHandshakeCompleted = true;
             ReceiveLoop();
-            return new();
+            return new(true, result.hardware);
         }
         catch (Exception ex)
         {
