@@ -44,7 +44,13 @@ public class SystemMusic : CosmeticItem
     /// </summary>
     [SctKey("STAGE_UP_SECRET", 15)]
     public string AudioStageUpSecretPath { get; set; } = "";
-    
+
+    /// <summary>
+    /// The local filepath of the "my room bgm" audio file, relative to the <see cref="AbsoluteSourcePath"/>.
+    /// </summary>
+    [SctKey("MY_ROOM", 15)]
+    public string AudioMyRoomPath { get; set; } = "";
+
     /// <summary>
     /// The local filepath of the "see-you bgm" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
     /// </summary>
@@ -76,13 +82,19 @@ public class SystemMusic : CosmeticItem
     public string AbsoluteAudioStageUpSelectPath => AbsolutePath(AudioStageUpSelectPath);
     
     /// <summary>
-    /// The absolute filepath of the "stage-up secret" bgm audio file.
+    /// The absolute filepath of the "stage-up secret bgm" audio file.
     /// </summary>
     [SctIgnore]
     public string AbsoluteAudioStageUpSecretPath => AbsolutePath(AudioStageUpSecretPath);
+
+    /// <summary>
+    /// The absolute filepath of the "my room bgm" audio file.
+    /// </summary>
+    [SctIgnore]
+    public string AbsoluteAudioMyRoomPath => AbsolutePath(AudioMyRoomPath);
     
     /// <summary>
-    /// The absolute filepath of the "see-you" bgm audio file.
+    /// The absolute filepath of the "see-you bgm" audio file.
     /// </summary>
     [SctIgnore]
     public string AbsoluteAudioSeeYouPath => AbsolutePath(AudioSeeYouPath);
