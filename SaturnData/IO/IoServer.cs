@@ -81,8 +81,8 @@ public class IoServer
     /// <summary>
     /// Initializes any associated hardware during the handshake, before sending the <c>Ready</c> message.
     /// </summary>
-    /// <returns>A (bool, bool) tuple, where <c>true</c> for each component means hardware initialization was successful, and <c>false</c> means it was unsuccessful.</returns>
-    protected virtual Task<IoHardwareInitResult> InitializeHardware() => Task.FromResult(new IoHardwareInitResult(true, true));
+    /// <returns>An <see cref="IoHardwareInitResult"/> that indicates if the associated hardware initialized successfully.</returns>
+    protected virtual IoHardwareInitResult InitializeHardware() => new(true, true);
 
     /// <summary>
     /// Asynchronously starts up the I/O server, and begins listening for a connection.
@@ -150,7 +150,7 @@ public class IoServer
                     }
 
                     // -- Send Ready --
-                    IoHardwareInitResult initResult = await InitializeHardware();
+                    IoHardwareInitResult initResult = InitializeHardware();
                     await Send(ReadyMessage(initResult));
 
                     return true;
