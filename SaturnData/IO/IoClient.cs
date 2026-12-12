@@ -144,20 +144,25 @@ public class IoClient
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
+                Console.WriteLine(ex);
                 return new(false, new(false, false));
             }
         }
     }
 
     /// <summary>
-    /// Closes any ongoing connection to an <see cref="IoServer"/>.
+    /// Closes any ongoing connection to an <see cref="IoServer"/>,
+    /// and notifies the server.
     /// </summary>
     public async Task Disconnect()
     {
         await Disconnect(true);
     }
 
+    /// <summary>
+    /// Closes any ongoing connection to an <see cref="IoServer"/>.
+    /// </summary>
+    /// <param name="notify">Should the <see cref="IoServer"/> be notified of the disconnect?</param>
     private async Task Disconnect(bool notify)
     {
         if (notify)
@@ -167,6 +172,10 @@ public class IoClient
         }
         
         isHandshakeCompleted = false;
+        
+        ControllerInput.Reset();
+        PanelInput.Reset();
+        ReaderInput.Reset();
         
         connection?.Dispose();
         connection = null;
@@ -267,7 +276,7 @@ public class IoClient
         get
         {
             byte[] payload = Encoding.ASCII.GetBytes("SATURN");
-            return [ (byte)IoMessageType.Ping, .. BitConverter.GetBytes((ushort)payload.Length), ..payload ];
+            return [ (byte)IoMessageType.Ping, ..BitConverter.GetBytes((ushort)payload.Length), ..payload ];
         }
     }
     

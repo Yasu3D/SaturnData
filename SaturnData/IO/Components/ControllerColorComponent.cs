@@ -55,4 +55,13 @@ public class ControllerColorComponent : IoComponent
             Console.WriteLine(ex);
         }
     }
+
+    public override void Reset()
+    {
+        for (int x = 0; x < 60; x++)
+        for (int y = 0; y < 8; y++)
+        {
+            Colors[x, y] = Color.FromArgb(0, 0, 0);
+        }
+    }
 }

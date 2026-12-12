@@ -26,4 +26,9 @@ public class ReaderColorComponent : IoComponent
             Console.WriteLine(ex);
         }
     }
+
+    public override void Reset()
+    {
+        Color = Color.FromArgb(0, 0, 0);
+    }
 }

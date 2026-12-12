@@ -44,4 +44,13 @@ public class ControllerInputComponent : IoComponent
             Console.WriteLine(ex);
         }
     }
+
+    public override void Reset()
+    {
+        for (int x = 0; x < 60; x++)
+        for (int y = 0; y < 4; y++)
+        {
+            Inputs[x, y] = false;
+        }
+    }
 }

@@ -52,4 +52,12 @@ public class PanelInputComponent : IoComponent
             Console.WriteLine(ex);
         }
     }
+
+    public override void Reset()
+    {
+        Test = false;
+        Service = false;
+        VolumeUp = false;
+        VolumeDown = false;
+    }
 }

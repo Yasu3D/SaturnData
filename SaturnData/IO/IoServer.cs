@@ -7,7 +7,6 @@ using SaturnData.IO.Components;
 
 namespace SaturnData.IO;
 
-// TODO:
 /// <summary>
 /// A basic implementation of a TCP server to connect to the SATURN I/O client. 
 /// </summary>
@@ -70,29 +69,39 @@ public class IoServer
     /// </summary>
     public static readonly IPAddress Address = IPAddress.Loopback;
     
+    /// <summary>
+    /// Indicates if the server is running and listening for a client.
+    /// </summary>
+    public bool IsRunning { get; private set; } = false;
+    
     private Socket? listener;
     private Socket? connection;
-    private bool isRunning = false;
     private bool isHandshakeCompleted = false;
     
     /// <summary>
-    /// Starts the I/O server.
+    /// Initializes any associated hardware during the handshake, before sending the <c>Ready</c> message.
+    /// </summary>
+    /// <returns>A (bool, bool) tuple, where <c>true</c> for each component means hardware initialization was successful, and <c>false</c> means it was unsuccessful.</returns>
+    protected virtual Task<IoHardwareInitResult> InitializeHardware() => Task.FromResult(new IoHardwareInitResult(true, true));
+
+    /// <summary>
+    /// Asynchronously starts up the I/O server, and begins listening for a connection.
     /// </summary>
     public async void Start()
     {
-        if (isRunning)
+        if (IsRunning)
         {
             Console.WriteLine("Server is already running. To restart, call Stop(), then Start().");
             return;
         }
         
-        isRunning = true;
+        IsRunning = true;
         listener = new(SocketType.Stream, ProtocolType.Tcp);
         
         listener.Bind(new IPEndPoint(IPAddress.Any, Port));
         listener.Listen(1);
         
-        while (isRunning)
+        while (IsRunning)
         {
             Console.WriteLine("Waiting for a client to connect...");
 
@@ -148,7 +157,7 @@ public class IoServer
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(ex.Message);
+                    Console.WriteLine(ex);
                     return false;
                 }
             }
@@ -156,11 +165,11 @@ public class IoServer
     }
 
     /// <summary>
-    /// Stops the I/O server.
+    /// Asynchronously closes any ongoing connection and stops the I/O server.
     /// </summary>
     public async void Stop()
     {
-        isRunning = false;
+        IsRunning = false;
         isHandshakeCompleted = false;
 
         await Disconnect(true);
@@ -170,13 +179,18 @@ public class IoServer
     }
 
     /// <summary>
-    /// Disconnects the current <see cref="IoClient"/>.
+    /// Disconnects the currently connected <see cref="IoClient"/>,
+    /// and notifies it that it's been disconnected.
     /// </summary>
     public async Task Disconnect()
     {
         await Disconnect(true);
     }
-
+    
+    /// <summary>
+    /// Disconnects the currently connected <see cref="IoClient"/>.
+    /// </summary>
+    /// <param name="notify">Should the <see cref="IoClient"/> be notified of the disconnect?</param>
     private async Task Disconnect(bool notify)
     {
         if (notify)
@@ -185,10 +199,24 @@ public class IoServer
             await Task.Delay(50);
         }
         
+        ControllerColor.Reset();
+        PanelColor.Reset();
+        ReaderColor.Reset();
+        
         connection?.Dispose();
         connection = null;
         
         Console.WriteLine("Client has been disconnected.");
+    }
+    
+    /// <summary>
+    /// Serializes and sends encoded data to the connected <see cref="IoClient"/>
+    /// </summary>
+    /// <param name="component">The component state to serialize and send.</param>
+    public async Task Send(IoComponent component)
+    {
+        if (!isHandshakeCompleted) return;
+        await Send(component.ToBytes());
     }
     
     /// <summary>
@@ -212,16 +240,6 @@ public class IoServer
         {
             await Disconnect(false);
         }
-    }
-
-    /// <summary>
-    /// Serializes and sends encoded data to the connected <see cref="IoClient"/>
-    /// </summary>
-    /// <param name="component">The component state to serialize and send.</param>
-    public async Task Send(IoComponent component)
-    {
-        if (!isHandshakeCompleted) return;
-        await Send(component.ToBytes());
     }
     
     private async Task ReceiveLoop()
@@ -278,12 +296,6 @@ public class IoServer
             }
         }
     }
-
-    /// <summary>
-    /// Initializes any associated hardware during the handshake, before sending the <c>Ready</c> message.
-    /// </summary>
-    /// <returns>A (bool, bool) tuple, where <c>true</c> for each component means hardware initialization was successful, and <c>false</c> means it was unsuccessful.</returns>
-    protected virtual Task<IoHardwareInitResult> InitializeHardware() => Task.FromResult(new IoHardwareInitResult(true, true));
 
     private byte[] PongMessage
     {

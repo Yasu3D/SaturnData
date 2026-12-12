@@ -105,4 +105,9 @@ public abstract class IoComponent
     /// </summary>
     /// <param name="data">The data to deserialize and apply.</param>
     public abstract void FromBytes(byte[] data);
+
+    /// <summary>
+    /// Resets the component to its default state.
+    /// </summary>
+    public abstract void Reset();
 }

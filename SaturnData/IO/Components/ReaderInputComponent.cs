@@ -46,4 +46,10 @@ public class ReaderInputComponent : IoComponent
             Console.WriteLine(ex);
         }
     }
+
+    public override void Reset()
+    {
+        Success = false;
+        CardId = "";
+    }
 }
