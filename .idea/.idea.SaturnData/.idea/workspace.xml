@@ -12,18 +12,7 @@
   <component name="ChangeListManager">
     <list default="true" id="b76e8e40-46cf-4469-a20d-5a89a6a47041" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoClient.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/IoClient.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/IoServer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/IO/IoServer.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/ControllerColorMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/ControllerInputMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/InitializeMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/PanelColorMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/PanelInputMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/PingMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/PongMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/ReaderColorMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/ReaderInputMessage.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/IO/Messages/ReadyMessage.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,28 +39,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Publish to folder.Build.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "cidr.known.project.marker": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "worlds-end-folders",
-    "last_opened_file_path": "X:/_Software Development/SaturnEdit/SaturnData/SaturnData.sln",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "settings.editor.splitter.proportion": "0.43279022"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Publish to folder.Build.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;worlds-end-folders&quot;,
+    &quot;last_opened_file_path&quot;: &quot;X:/_Software Development/SaturnEdit/SaturnData/SaturnData.sln&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;settings.editor.splitter.proportion&quot;: &quot;0.43279022&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager">
     <configuration name="Build" type="DotNetFolderPublish" factoryName="Publish to folder">
       <riderPublish configuration="Release" platform="Any CPU" target_folder="$PROJECT_DIR$/SaturnData/bin/Release/netstandard2.1/win-x64" target_framework="netstandard2.1" uuid_high="-3441670999913905006" uuid_low="-7728925438025462937">

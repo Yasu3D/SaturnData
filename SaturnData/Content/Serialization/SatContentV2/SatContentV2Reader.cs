@@ -57,6 +57,20 @@ public static class SatContentV2Reader
                     property.SetValue(source, convertedValue);
                     continue;
                 }
+                
+                if (property.PropertyType == typeof(long))
+                {
+                    long convertedValue = Convert.ToInt64(value, CultureInfo.InvariantCulture);
+                    property.SetValue(source, convertedValue);
+                    continue;
+                }
+
+                if (property.PropertyType == typeof(ulong))
+                {
+                    ulong convertedValue = Convert.ToUInt64(value, CultureInfo.InvariantCulture);
+                    property.SetValue(source, convertedValue);
+                    continue;
+                }
 
                 if (property.PropertyType == typeof(float))
                 {
