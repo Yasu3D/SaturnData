@@ -1,7 +1,45 @@
+using System;
 using SaturnData.Content.Items;
 using SaturnData.Content.Items.Attributes;
 
 namespace SaturnData.Content.Cosmetics;
+
+public enum SystemSoundType
+{
+    None = 0,
+    Login = 1,
+    LoginCardSuccess = 2,
+    LoginCardError = 3,
+    CycleMode = 4,
+    CycleFolder = 5,
+    CycleSong = 6,
+    CycleOption = 7,
+    SelectOk = 8,
+    SelectBack = 9,
+    SelectDenied = 10,
+    SelectDecide = 11,
+    SelectPreviewSong = 12,
+    SelectStartSong = 13,
+    SelectStartSongAlt = 14,
+    FavoriteAdd = 15,
+    FavoriteRemove = 16,
+    LevelUpCount = 17,
+    LevelUpFinished = 18,
+    ResultScoreCount = 19,
+    ResultScoreFinished = 20,
+    ResultRateBad = 21,
+    ResultRateGood = 22,
+    RhythmGameReady = 23,
+    RhythmGameFail = 24,
+    RhythmGameClear = 25,
+    RhythmGameSpecialClear = 26,
+    TimerWarning = 27,
+    TextboxAppear = 28,
+    Alert = 29,
+    WindmillSwitch = 30,
+    StageUpClear = 31,
+    ItemGet = 32,
+}
 
 /// <summary>
 /// A set of menu sound effects to play on UI interactions.
@@ -186,8 +224,8 @@ public class SystemSound : CosmeticItem
     /// <summary>
     /// The local filepath of the "message alert" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
     /// </summary>
-    [SctKey("MESSAGE_ALERT", 25)]
-    public string AudioMessageAlertPath { get; set; } = "";
+    [SctKey("ALERT", 25)]
+    public string AudioAlertPath { get; set; } = "";
     
     /// <summary>
     /// The local filepath of the "windmill switch" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
@@ -379,7 +417,7 @@ public class SystemSound : CosmeticItem
     /// The absolute filepath of the "message alert" audio file.
     /// </summary>
     [SctIgnore]
-    public string AbsoluteAudioMessageAlertPath => AbsolutePath(AudioMessageAlertPath);
+    public string AbsoluteAudioAlertPath => AbsolutePath(AudioAlertPath);
     
     /// <summary>
     /// The absolute filepath of the "windmill switch" audio file.
@@ -399,6 +437,53 @@ public class SystemSound : CosmeticItem
     [SctIgnore]
     public string AbsoluteAudioItemGetPath => AbsolutePath(AudioItemGetPath);
 
+    /// <summary>
+    /// Gets the absolute path of the sound with the specified <see cref="SystemSoundType"/>.
+    /// </summary>
+    public string this[SystemSoundType systemSoundType]
+    {
+        get
+        {
+            return systemSoundType switch
+            {
+                SystemSoundType.None => "",
+                SystemSoundType.Login => AbsoluteAudioLoginPath,
+                SystemSoundType.LoginCardSuccess => AbsoluteAudioLoginCardSuccessPath,
+                SystemSoundType.LoginCardError => AbsoluteAudioLoginCardErrorPath,
+                SystemSoundType.CycleMode => AbsoluteAudioCycleModePath,
+                SystemSoundType.CycleFolder => AbsoluteAudioCycleFolderPath,
+                SystemSoundType.CycleSong => AbsoluteAudioCycleSongPath,
+                SystemSoundType.CycleOption => AbsoluteAudioCycleOptionPath,
+                SystemSoundType.SelectOk => AbsoluteAudioSelectOkPath,
+                SystemSoundType.SelectBack => AbsoluteAudioSelectBackPath,
+                SystemSoundType.SelectDenied => AbsoluteAudioSelectDeniedPath,
+                SystemSoundType.SelectDecide => AbsoluteAudioSelectDecidePath,
+                SystemSoundType.SelectPreviewSong => AbsoluteAudioSelectPreviewSongPath,
+                SystemSoundType.SelectStartSong => AbsoluteAudioSelectStartSongPath,
+                SystemSoundType.SelectStartSongAlt => AbsoluteAudioSelectStartSongAltPath,
+                SystemSoundType.FavoriteAdd => AbsoluteAudioFavoriteAddPath,
+                SystemSoundType.FavoriteRemove => AbsoluteAudioFavoriteRemovePath,
+                SystemSoundType.LevelUpCount => AbsoluteAudioLevelUpCountPath,
+                SystemSoundType.LevelUpFinished => AbsoluteAudioLevelUpFinishedPath,
+                SystemSoundType.ResultScoreCount => AbsoluteAudioResultScoreCountPath,
+                SystemSoundType.ResultScoreFinished => AbsoluteAudioResultScoreFinishedPath,
+                SystemSoundType.ResultRateBad => AbsoluteAudioResultRateBadPath,
+                SystemSoundType.ResultRateGood => AbsoluteAudioResultRateGoodPath,
+                SystemSoundType.RhythmGameReady => AbsoluteAudioRhythmGameReadyPath,
+                SystemSoundType.RhythmGameFail => AbsoluteAudioRhythmGameFailPath,
+                SystemSoundType.RhythmGameClear => AbsoluteAudioRhythmGameClearPath,
+                SystemSoundType.RhythmGameSpecialClear => AbsoluteAudioRhythmGameSpecialClearPath,
+                SystemSoundType.TimerWarning => AbsoluteAudioTimerWarningPath,
+                SystemSoundType.TextboxAppear => AbsoluteAudioTextboxAppearPath,
+                SystemSoundType.Alert => AbsoluteAudioAlertPath,
+                SystemSoundType.WindmillSwitch => AbsoluteAudioWindmillSwitchPath,
+                SystemSoundType.StageUpClear => AbsoluteAudioStageUpClearPath,
+                SystemSoundType.ItemGet => AbsoluteAudioItemGetPath,
+                _ => throw new ArgumentOutOfRangeException(nameof(systemSoundType), systemSoundType, null),
+            };
+        }
+    }
+    
     [SctIgnore]
     protected override string[] Contributors => [Author, Artist];
     
@@ -434,7 +519,7 @@ public class SystemSound : CosmeticItem
             AbsoluteAudioRhythmGameSpecialClearPath,
             AbsoluteAudioTimerWarningPath,
             AbsoluteAudioTextboxAppearPath,
-            AbsoluteAudioMessageAlertPath,
+            AbsoluteAudioAlertPath,
             AbsoluteAudioWindmillSwitchPath,
             AbsoluteAudioStageUpClearPath,
             AbsoluteAudioItemGetPath,

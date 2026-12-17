@@ -118,10 +118,10 @@ public static class SatContentV1Writer
         if (contentItem is NoteSound noteSound)
         {
             sb.Append($"{"@ARTIST",-20}{noteSound.Artist}\n");
-            sb.Append($"{"@HOLD_LOOP_START",-20}{noteSound.HoldLoopStartTime}\n");
-            sb.Append($"{"@HOLD_LOOP_END",-20}{noteSound.HoldLoopEndTime}\n");
-            sb.Append($"{"@RE_HOLD_LOOP_START",-20}{noteSound.ReHoldLoopStartTime}\n");
-            sb.Append($"{"@RE_HOLD_LOOP_END",-20}{noteSound.ReHoldLoopEndTime}\n");
+            sb.Append($"{"@HOLD_LOOP_START",-20}{noteSound.HoldMarvelousLoopBeginTime}\n");
+            sb.Append($"{"@HOLD_LOOP_END",-20}{noteSound.HoldMarvelousLoopEndTime}\n");
+            sb.Append($"{"@RE_HOLD_LOOP_START",-20}{noteSound.HoldGoodLoopBeginTime}\n");
+            sb.Append($"{"@RE_HOLD_LOOP_END",-20}{noteSound.HoldGoodLoopEndTime}\n");
             sb.Append($"{"@CLICK",-20}{noteSound.AudioClickPath}\n");
             sb.Append($"{"@GUIDE",-20}{noteSound.AudioGuidePath}\n");
             sb.Append($"{"@TOUCH_MARVELOUS",-20}{noteSound.AudioTouchMarvelousPath}\n");
@@ -130,8 +130,8 @@ public static class SatContentV1Writer
             sb.Append($"{"@SLIDE_GOOD",-20}{noteSound.AudioSlideGoodPath}\n");
             sb.Append($"{"@SNAP_MARVELOUS",-20}{noteSound.AudioSnapMarvelousPath}\n");
             sb.Append($"{"@SNAP_GOOD",-20}{noteSound.AudioSnapGoodPath}\n");
-            sb.Append($"{"@HOLD",-20}{noteSound.AudioHoldPath}\n");
-            sb.Append($"{"@RE_HOLD",-20}{noteSound.AudioReHoldPath}\n");
+            sb.Append($"{"@HOLD",-20}{noteSound.AudioHoldSurfaceMarvelousPath}\n");
+            sb.Append($"{"@RE_HOLD",-20}{noteSound.AudioHoldSurfaceGoodPath}\n");
             sb.Append($"{"@CHAIN",-20}{noteSound.AudioChainPath}\n");
             sb.Append($"{"@BONUS_MARVELOUS",-20}{noteSound.AudioBonusMarvelousPath}\n");
             sb.Append($"{"@BONUS_GREAT",-20}{noteSound.AudioBonusGreatPath}\n");
@@ -187,7 +187,7 @@ public static class SatContentV1Writer
             sb.Append($"{"@RHYTHM_GAME_SPECIAL_CLEAR",-27}{systemSound.AudioRhythmGameSpecialClearPath}\n");
             sb.Append($"{"@TIMER_WARNING",-27}{systemSound.AudioTimerWarningPath}\n");
             sb.Append($"{"@TEXTBOX_APPEAR",-27}{systemSound.AudioTextboxAppearPath}\n");
-            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioMessageAlertPath}\n");
+            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioAlertPath}\n");
         }
 
         if (contentItem is Title title)

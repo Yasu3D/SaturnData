@@ -146,10 +146,10 @@ public static class SatContentV1Reader
                 if (contentItem is NoteSound noteSound)
                 {
                     if (SerializationHelpers.ContainsKey(line, "@ARTIST ",             out value)) { noteSound.Artist = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_START ",    out value)) { noteSound.HoldLoopStartTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_END ",      out value)) { noteSound.HoldLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_START ", out value)) { noteSound.ReHoldLoopStartTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_END ",   out value)) { noteSound.ReHoldLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_START ",    out value)) { noteSound.HoldMarvelousLoopBeginTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_END ",      out value)) { noteSound.HoldMarvelousLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_START ", out value)) { noteSound.HoldGoodLoopBeginTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_END ",   out value)) { noteSound.HoldGoodLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
                     else if (SerializationHelpers.ContainsKey(line, "@CLICK ",              out value)) { noteSound.AudioClickPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@GUIDE ",              out value)) { noteSound.AudioGuidePath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TOUCH_MARVELOUS ",    out value)) { noteSound.AudioTouchMarvelousPath = value; }
@@ -158,8 +158,8 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@SLIDE_GOOD ",         out value)) { noteSound.AudioSlideGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@SNAP_MARVELOUS ",     out value)) { noteSound.AudioSnapMarvelousPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@SNAP_GOOD ",          out value)) { noteSound.AudioSnapGoodPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD ",               out value)) { noteSound.AudioHoldPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD ",            out value)) { noteSound.AudioReHoldPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD ",               out value)) { noteSound.AudioHoldSurfaceMarvelousPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD ",            out value)) { noteSound.AudioHoldSurfaceGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@CHAIN ",              out value)) { noteSound.AudioChainPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@BONUS_MARVELOUS ",    out value)) { noteSound.AudioBonusMarvelousPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@BONUS_GREAT ",        out value)) { noteSound.AudioBonusGreatPath = value; }
@@ -215,7 +215,7 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@RHYTHM_GAME_SPECIAL_CLEAR ", out value)) { systemSound.AudioRhythmGameSpecialClearPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TIMER_WARNING ",             out value)) { systemSound.AudioTimerWarningPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TEXTBOX_APPEAR ",            out value)) { systemSound.AudioTextboxAppearPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioMessageAlertPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioAlertPath = value; }
                 }
 
                 if (contentItem is Title title)
