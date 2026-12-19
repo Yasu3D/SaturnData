@@ -12,7 +12,6 @@
   <component name="ChangeListManager">
     <list default="true" id="b76e8e40-46cf-4469-a20d-5a89a6a47041" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/NoteSound.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/NoteSound.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemSound.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemSound.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Reader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Reader.cs" afterDir="false" />

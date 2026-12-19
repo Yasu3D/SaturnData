@@ -176,9 +176,9 @@ public static class SatContentV1Writer
             sb.Append($"{"@FAVORITE_ADD",-27}{systemSound.AudioFavoriteAddPath}\n");
             sb.Append($"{"@FAVORITE_REMOVE",-27}{systemSound.AudioFavoriteRemovePath}\n");
             sb.Append($"{"@LEVELUP_COUNT",-27}{systemSound.AudioLevelUpCountPath}\n");
-            sb.Append($"{"@LEVELUP_FINISHED",-27}{systemSound.AudioLevelUpFinishedPath}\n");
+            sb.Append($"{"@LEVELUP_FINISHED",-27}{systemSound.AudioLevelUpCountEndPath}\n");
             sb.Append($"{"@RESULT_SCORE_COUNT",-27}{systemSound.AudioResultScoreCountPath}\n");
-            sb.Append($"{"@RESULT_SCORE_FINISHED",-27}{systemSound.AudioResultScoreFinishedPath}\n");
+            sb.Append($"{"@RESULT_SCORE_FINISHED",-27}{systemSound.AudioResultScoreCountEndPath}\n");
             sb.Append($"{"@RESULT_RATE_BAD",-27}{systemSound.AudioResultRateBadPath}\n");
             sb.Append($"{"@RESULT_RATE_GOOD",-27}{systemSound.AudioResultRateGoodPath}\n");
             sb.Append($"{"@RHYTHM_GAME_READY",-27}{systemSound.AudioRhythmGameReadyPath}\n");
@@ -187,7 +187,7 @@ public static class SatContentV1Writer
             sb.Append($"{"@RHYTHM_GAME_SPECIAL_CLEAR",-27}{systemSound.AudioRhythmGameSpecialClearPath}\n");
             sb.Append($"{"@TIMER_WARNING",-27}{systemSound.AudioTimerWarningPath}\n");
             sb.Append($"{"@TEXTBOX_APPEAR",-27}{systemSound.AudioTextboxAppearPath}\n");
-            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioAlertPath}\n");
+            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioAlertBadPath}\n");
         }
 
         if (contentItem is Title title)

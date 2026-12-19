@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SaturnData.Content.Items;
 using SaturnData.Content.Items.Attributes;
 
@@ -6,14 +7,15 @@ namespace SaturnData.Content.Cosmetics;
 
 public enum SystemMusicType
 {
-    None = 0,
-    Attract = 1,
-    Select = 2,
-    Result = 3,
-    StageUpSelect = 4,
-    StageUpSecret = 5,
-    MyRoom = 6,
-    SeeYou = 7,
+    None,
+    
+    Attract,
+    Select,
+    Result,
+    StageUpSelect,
+    StageUpSecret,
+    MyRoom,
+    SeeYou,
 }
 
 /// <summary>
@@ -80,48 +82,6 @@ public class SystemMusic : CosmeticItem
     public string AudioSeeYouPath { get; set; } = "";
     
     /// <summary>
-    /// The absolute filepath of the "attract bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioAttractPath => AbsolutePath(AudioAttractPath);
-    
-    /// <summary>
-    /// The absolute filepath of the "select bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioSelectPath => AbsolutePath(AudioSelectPath);
-    
-    /// <summary>
-    /// The absolute filepath of the "result bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioResultPath => AbsolutePath(AudioResultPath);
-    
-    /// <summary>
-    /// The absolute filepath of the "stage-up select" bgm audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioStageUpSelectPath => AbsolutePath(AudioStageUpSelectPath);
-    
-    /// <summary>
-    /// The absolute filepath of the "stage-up secret bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioStageUpSecretPath => AbsolutePath(AudioStageUpSecretPath);
-
-    /// <summary>
-    /// The absolute filepath of the "my room bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioMyRoomPath => AbsolutePath(AudioMyRoomPath);
-    
-    /// <summary>
-    /// The absolute filepath of the "see-you bgm" audio file.
-    /// </summary>
-    [SctIgnore]
-    public string AbsoluteAudioSeeYouPath => AbsolutePath(AudioSeeYouPath);
-
-    /// <summary>
     /// Gets the absolute path of the music with the specified <see cref="SystemMusicType"/>.
     /// </summary>
     public string this[SystemMusicType systemMusicType]
@@ -131,13 +91,13 @@ public class SystemMusic : CosmeticItem
             return systemMusicType switch
             {
                 SystemMusicType.None => "",
-                SystemMusicType.Attract => AbsoluteAudioAttractPath,
-                SystemMusicType.Select => AbsoluteAudioSelectPath,
-                SystemMusicType.Result => AbsoluteAudioResultPath,
-                SystemMusicType.StageUpSelect => AbsoluteAudioStageUpSelectPath,
-                SystemMusicType.StageUpSecret => AbsoluteAudioStageUpSecretPath,
-                SystemMusicType.MyRoom => AbsoluteAudioMyRoomPath,
-                SystemMusicType.SeeYou => AbsoluteAudioSeeYouPath,
+                SystemMusicType.Attract => AbsolutePath(AudioAttractPath),
+                SystemMusicType.Select => AbsolutePath(AudioSelectPath),
+                SystemMusicType.Result => AbsolutePath(AudioResultPath),
+                SystemMusicType.StageUpSelect => AbsolutePath(AudioStageUpSelectPath),
+                SystemMusicType.StageUpSecret => AbsolutePath(AudioStageUpSecretPath),
+                SystemMusicType.MyRoom => AbsolutePath(AudioMyRoomPath),
+                SystemMusicType.SeeYou => AbsolutePath(AudioSeeYouPath),
                 _ => throw new ArgumentOutOfRangeException(nameof(systemMusicType), systemMusicType, null),
             };
         }
@@ -148,14 +108,7 @@ public class SystemMusic : CosmeticItem
     
     public override string[] GetAllExternalFilePaths()
     {
-        return
-        [
-            AbsoluteAudioAttractPath,
-            AbsoluteAudioSelectPath,
-            AbsoluteAudioResultPath,
-            AbsoluteAudioStageUpSelectPath,
-            AbsoluteAudioStageUpSecretPath,
-            AbsoluteAudioSeeYouPath,
-        ];
+        SystemMusicType[] values = (SystemMusicType[])Enum.GetValues(typeof(SystemMusicType));
+        return values.Select(musicType => this[musicType]).ToArray();
     }
 }

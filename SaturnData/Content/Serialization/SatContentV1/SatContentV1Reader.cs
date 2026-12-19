@@ -204,9 +204,9 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@FAVORITE_ADD ",              out value)) { systemSound.AudioFavoriteAddPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@FAVORITE_REMOVE ",           out value)) { systemSound.AudioFavoriteRemovePath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_COUNT ",             out value)) { systemSound.AudioLevelUpCountPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_FINISHED ",          out value)) { systemSound.AudioLevelUpFinishedPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_FINISHED ",          out value)) { systemSound.AudioLevelUpCountEndPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_COUNT ",        out value)) { systemSound.AudioResultScoreCountPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_FINISHED ",     out value)) { systemSound.AudioResultScoreFinishedPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_FINISHED ",     out value)) { systemSound.AudioResultScoreCountEndPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_RATE_BAD ",           out value)) { systemSound.AudioResultRateBadPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_RATE_GOOD ",          out value)) { systemSound.AudioResultRateGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RHYTHM_GAME_READY ",         out value)) { systemSound.AudioRhythmGameReadyPath = value; }
@@ -215,7 +215,7 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@RHYTHM_GAME_SPECIAL_CLEAR ", out value)) { systemSound.AudioRhythmGameSpecialClearPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TIMER_WARNING ",             out value)) { systemSound.AudioTimerWarningPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TEXTBOX_APPEAR ",            out value)) { systemSound.AudioTextboxAppearPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioAlertPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioAlertBadPath = value; }
                 }
 
                 if (contentItem is Title title)
