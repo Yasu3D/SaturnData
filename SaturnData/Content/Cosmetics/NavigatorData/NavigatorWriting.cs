@@ -181,5 +181,5 @@ public class NavigatorWriting : ISctSerializable
         return NavigatorLine.NoMessageFound(key);
     }
     
-    private static readonly Regex NavigatorLineRegex = new(@"""(.*)""\s+""(.*)""\s+([0-9.]+)\s+(TRUE|FALSE)\s+([a-zA-Z]+)");
+    private static readonly Regex NavigatorLineRegex = new(@"""(.*)""\s+""(.*)""\s+([0-9.]+)\s+([a-zA-Z]+)");
 }
