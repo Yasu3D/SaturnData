@@ -691,6 +691,8 @@ internal static class SatV3Reader
                 if (SerializationHelpers.ContainsKey(line, "@LEVEL ",          out value)) { entry.Level = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
                 if (SerializationHelpers.ContainsKey(line, "@CLEAR",           out value)) { entry.ClearThreshold = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
                 
+                if (SerializationHelpers.ContainsKey(line, "@WORLDS_END_SYMBOL", out value)) { entry.WorldsEndSymbol = value; }
+                
                 if (SerializationHelpers.ContainsKey(line, "@PREVIEW_BEGIN ",  out value))
                 {
                     string[] split = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);

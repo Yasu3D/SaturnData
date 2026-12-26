@@ -16,28 +16,29 @@ public class NoteSound : CosmeticItem
     public string Artist { get; set; } = "";
     
     /// <summary>
-    /// The time in milliseconds to loop back to, once <see cref="HoldLoopEndTime"/> is reached.
+    /// The time in milliseconds to loop back to, once <see cref="HoldMarvelousLoopEndTime"/> is reached.
     /// </summary>
-    [SctKey("HOLD_LOOP_START", 18)]
-    public float HoldLoopStartTime { get; set; } = 0;
+    [SctLineBreak]
+    [SctKey(["HOLD_MARVELOUS_LOOP_BEGIN", "HOLD_LOOP_START"], 25)]
+    public float HoldMarvelousLoopBeginTime { get; set; } = 0;
+
+    /// <summary>
+    /// The time in milliseconds at which to loop back to <see cref="HoldMarvelousLoopEndTime"/>.
+    /// </summary>
+    [SctKey(["HOLD_MARVELOUS_LOOP_END", "HOLD_LOOP_END"], 25)]
+    public float HoldMarvelousLoopEndTime { get; set; } = 0;
+
+    /// <summary>
+    /// The time in milliseconds to loop back to, once <see cref="HoldGoodLoopEndTime"/> is reached.
+    /// </summary>
+    [SctKey(["HOLD_GOOD_LOOP_BEGIN", "RE_HOLD_LOOP_START"], 25)]
+    public float HoldGoodLoopBeginTime { get; set; } = 0;
     
     /// <summary>
-    /// The time in milliseconds at which to loop back to <see cref="HoldLoopEndTime"/>.
+    /// The time in milliseconds at which to loop back to <see cref="HoldGoodLoopEndTime"/>.
     /// </summary>
-    [SctKey("HOLD_LOOP_END", 18)]
-    public float HoldLoopEndTime { get; set; } = 0;
-    
-    /// <summary>
-    /// The time in milliseconds to loop back to, once <see cref="ReHoldLoopEndTime"/> is reached.
-    /// </summary>
-    [SctKey("RE_HOLD_LOOP_START", 18)]
-    public float ReHoldLoopStartTime { get; set; } = 0;
-    
-    /// <summary>
-    /// The time in milliseconds at which to loop back to <see cref="ReHoldLoopEndTime"/>.
-    /// </summary>
-    [SctKey("RE_HOLD_LOOP_END", 18)]
-    public float ReHoldLoopEndTime { get; set; } = 0;
+    [SctKey(["HOLD_GOOD_LOOP_END", "RE_HOLD_LOOP_END"], 25)]
+    public float HoldGoodLoopEndTime { get; set; } = 0;
 
     /// <summary>
     /// The local filepath of the "click" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
@@ -104,13 +105,13 @@ public class NoteSound : CosmeticItem
     /// The local filepath of the "hold" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
     /// </summary>
     [SctKey("HOLD", 15)]
-    public string AudioHoldPath { get; set; } = "";
+    public string AudioHoldSurfaceMarvelousPath { get; set; } = "";
     
     /// <summary>
     /// The local filepath of the "re-hold" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
     /// </summary>
     [SctKey("RE_HOLD", 15)]
-    public string AudioReHoldPath { get; set; } = "";
+    public string AudioHoldSurfaceGoodPath { get; set; } = "";
     
     /// <summary>
     /// The local filepath of the "chain" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
@@ -206,13 +207,13 @@ public class NoteSound : CosmeticItem
     /// The absolute filepath of the "hold" audio file.
     /// </summary>
     [SctIgnore]
-    public string AbsoluteAudioHoldPath => AbsolutePath(AudioHoldPath);
+    public string AbsoluteAudioHoldSurfaceMarvelousPath => AbsolutePath(AudioHoldSurfaceMarvelousPath);
     
     /// <summary>
     /// The absolute filepath of the "re-hold" audio file.
     /// </summary>
     [SctIgnore]
-    public string AbsoluteAudioReHoldPath => AbsolutePath(AudioReHoldPath);
+    public string AbsoluteAudioHoldSurfaceGoodPath => AbsolutePath(AudioHoldSurfaceGoodPath);
     
     /// <summary>
     /// The absolute filepath of the "chain" audio file.
@@ -261,8 +262,8 @@ public class NoteSound : CosmeticItem
             AbsoluteAudioSnapGoodPath,
             AbsoluteAudioHoldMarvelousPath,
             AbsoluteAudioHoldGoodPath,
-            AbsoluteAudioHoldPath,
-            AbsoluteAudioReHoldPath,
+            AbsoluteAudioHoldSurfaceMarvelousPath,
+            AbsoluteAudioHoldSurfaceGoodPath,
             AbsoluteAudioChainPath,
             AbsoluteAudioBonusMarvelousPath,
             AbsoluteAudioBonusGreatPath,

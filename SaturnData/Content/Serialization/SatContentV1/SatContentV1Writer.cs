@@ -4,7 +4,6 @@ using System.Text;
 using SaturnData.Content.Cosmetics;
 using SaturnData.Content.Cosmetics.NavigatorData;
 using SaturnData.Content.Items;
-using SaturnData.Content.Music;
 using SaturnData.Content.StageUp;
 using ConsoleColor = SaturnData.Content.Cosmetics.ConsoleColor;
 
@@ -30,7 +29,6 @@ public static class SatContentV1Writer
             SystemMusic => "SystemMusic",
             SystemSound => "SystemSound",
             Title => "Title",
-            Folder => "Folder",
             StageUpStage => "StageUpStage",
             _ => throw new ArgumentOutOfRangeException(nameof(contentItem)),
         };
@@ -120,10 +118,10 @@ public static class SatContentV1Writer
         if (contentItem is NoteSound noteSound)
         {
             sb.Append($"{"@ARTIST",-20}{noteSound.Artist}\n");
-            sb.Append($"{"@HOLD_LOOP_START",-20}{noteSound.HoldLoopStartTime}\n");
-            sb.Append($"{"@HOLD_LOOP_END",-20}{noteSound.HoldLoopEndTime}\n");
-            sb.Append($"{"@RE_HOLD_LOOP_START",-20}{noteSound.ReHoldLoopStartTime}\n");
-            sb.Append($"{"@RE_HOLD_LOOP_END",-20}{noteSound.ReHoldLoopEndTime}\n");
+            sb.Append($"{"@HOLD_LOOP_START",-20}{noteSound.HoldMarvelousLoopBeginTime}\n");
+            sb.Append($"{"@HOLD_LOOP_END",-20}{noteSound.HoldMarvelousLoopEndTime}\n");
+            sb.Append($"{"@RE_HOLD_LOOP_START",-20}{noteSound.HoldGoodLoopBeginTime}\n");
+            sb.Append($"{"@RE_HOLD_LOOP_END",-20}{noteSound.HoldGoodLoopEndTime}\n");
             sb.Append($"{"@CLICK",-20}{noteSound.AudioClickPath}\n");
             sb.Append($"{"@GUIDE",-20}{noteSound.AudioGuidePath}\n");
             sb.Append($"{"@TOUCH_MARVELOUS",-20}{noteSound.AudioTouchMarvelousPath}\n");
@@ -132,8 +130,8 @@ public static class SatContentV1Writer
             sb.Append($"{"@SLIDE_GOOD",-20}{noteSound.AudioSlideGoodPath}\n");
             sb.Append($"{"@SNAP_MARVELOUS",-20}{noteSound.AudioSnapMarvelousPath}\n");
             sb.Append($"{"@SNAP_GOOD",-20}{noteSound.AudioSnapGoodPath}\n");
-            sb.Append($"{"@HOLD",-20}{noteSound.AudioHoldPath}\n");
-            sb.Append($"{"@RE_HOLD",-20}{noteSound.AudioReHoldPath}\n");
+            sb.Append($"{"@HOLD",-20}{noteSound.AudioHoldSurfaceMarvelousPath}\n");
+            sb.Append($"{"@RE_HOLD",-20}{noteSound.AudioHoldSurfaceGoodPath}\n");
             sb.Append($"{"@CHAIN",-20}{noteSound.AudioChainPath}\n");
             sb.Append($"{"@BONUS_MARVELOUS",-20}{noteSound.AudioBonusMarvelousPath}\n");
             sb.Append($"{"@BONUS_GREAT",-20}{noteSound.AudioBonusGreatPath}\n");
@@ -178,9 +176,9 @@ public static class SatContentV1Writer
             sb.Append($"{"@FAVORITE_ADD",-27}{systemSound.AudioFavoriteAddPath}\n");
             sb.Append($"{"@FAVORITE_REMOVE",-27}{systemSound.AudioFavoriteRemovePath}\n");
             sb.Append($"{"@LEVELUP_COUNT",-27}{systemSound.AudioLevelUpCountPath}\n");
-            sb.Append($"{"@LEVELUP_FINISHED",-27}{systemSound.AudioLevelUpFinishedPath}\n");
+            sb.Append($"{"@LEVELUP_FINISHED",-27}{systemSound.AudioLevelUpCountEndPath}\n");
             sb.Append($"{"@RESULT_SCORE_COUNT",-27}{systemSound.AudioResultScoreCountPath}\n");
-            sb.Append($"{"@RESULT_SCORE_FINISHED",-27}{systemSound.AudioResultScoreFinishedPath}\n");
+            sb.Append($"{"@RESULT_SCORE_FINISHED",-27}{systemSound.AudioResultScoreCountEndPath}\n");
             sb.Append($"{"@RESULT_RATE_BAD",-27}{systemSound.AudioResultRateBadPath}\n");
             sb.Append($"{"@RESULT_RATE_GOOD",-27}{systemSound.AudioResultRateGoodPath}\n");
             sb.Append($"{"@RHYTHM_GAME_READY",-27}{systemSound.AudioRhythmGameReadyPath}\n");
@@ -189,19 +187,12 @@ public static class SatContentV1Writer
             sb.Append($"{"@RHYTHM_GAME_SPECIAL_CLEAR",-27}{systemSound.AudioRhythmGameSpecialClearPath}\n");
             sb.Append($"{"@TIMER_WARNING",-27}{systemSound.AudioTimerWarningPath}\n");
             sb.Append($"{"@TEXTBOX_APPEAR",-27}{systemSound.AudioTextboxAppearPath}\n");
-            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioMessageAlertPath}\n");
+            sb.Append($"{"@MESSAGE_ALERT",-27}{systemSound.AudioAlertBadPath}\n");
         }
 
         if (contentItem is Title title)
         {
             sb.Append($"{"@MESSAGE",-16}{title.Message}\n");
-        }
-
-        if (contentItem is Folder folder)
-        {
-            sb.Append($"{"@COLOR",-16}{folder.Color:X8}\n");
-            sb.Append($"{"@BACKGROUND",-16}{folder.Background}\n");
-            sb.Append($"{"@IMAGE",-16}{folder.ImagePath}\n");
         }
 
         if (contentItem is StageUpStage stageUpStage)

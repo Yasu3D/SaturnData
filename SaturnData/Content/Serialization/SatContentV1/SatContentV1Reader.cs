@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using SaturnData.Content.Cosmetics;
 using SaturnData.Content.Cosmetics.NavigatorData;
 using SaturnData.Content.Items;
-using SaturnData.Content.Music;
 using SaturnData.Content.StageUp;
 using SaturnData.Utilities;
 using ConsoleColor = SaturnData.Content.Cosmetics.ConsoleColor;
@@ -45,7 +44,6 @@ public static class SatContentV1Reader
                     "SystemMusic" => new SystemMusic(),
                     "SystemSound" => new SystemSound(),
                     "Title" => new Title(),
-                    "Folder" => new FolderSong(),
                     "StageUpStage" => new StageUpStage(),
                     _ => null,
                 };
@@ -148,10 +146,10 @@ public static class SatContentV1Reader
                 if (contentItem is NoteSound noteSound)
                 {
                     if (SerializationHelpers.ContainsKey(line, "@ARTIST ",             out value)) { noteSound.Artist = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_START ",    out value)) { noteSound.HoldLoopStartTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_END ",      out value)) { noteSound.HoldLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_START ", out value)) { noteSound.ReHoldLoopStartTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_END ",   out value)) { noteSound.ReHoldLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_START ",    out value)) { noteSound.HoldMarvelousLoopBeginTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD_LOOP_END ",      out value)) { noteSound.HoldMarvelousLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_START ", out value)) { noteSound.HoldGoodLoopBeginTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD_LOOP_END ",   out value)) { noteSound.HoldGoodLoopEndTime = Convert.ToSingle(value, CultureInfo.InvariantCulture); }
                     else if (SerializationHelpers.ContainsKey(line, "@CLICK ",              out value)) { noteSound.AudioClickPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@GUIDE ",              out value)) { noteSound.AudioGuidePath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TOUCH_MARVELOUS ",    out value)) { noteSound.AudioTouchMarvelousPath = value; }
@@ -160,8 +158,8 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@SLIDE_GOOD ",         out value)) { noteSound.AudioSlideGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@SNAP_MARVELOUS ",     out value)) { noteSound.AudioSnapMarvelousPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@SNAP_GOOD ",          out value)) { noteSound.AudioSnapGoodPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@HOLD ",               out value)) { noteSound.AudioHoldPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD ",            out value)) { noteSound.AudioReHoldPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@HOLD ",               out value)) { noteSound.AudioHoldSurfaceMarvelousPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@RE_HOLD ",            out value)) { noteSound.AudioHoldSurfaceGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@CHAIN ",              out value)) { noteSound.AudioChainPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@BONUS_MARVELOUS ",    out value)) { noteSound.AudioBonusMarvelousPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@BONUS_GREAT ",        out value)) { noteSound.AudioBonusGreatPath = value; }
@@ -206,9 +204,9 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@FAVORITE_ADD ",              out value)) { systemSound.AudioFavoriteAddPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@FAVORITE_REMOVE ",           out value)) { systemSound.AudioFavoriteRemovePath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_COUNT ",             out value)) { systemSound.AudioLevelUpCountPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_FINISHED ",          out value)) { systemSound.AudioLevelUpFinishedPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@LEVELUP_FINISHED ",          out value)) { systemSound.AudioLevelUpCountEndPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_COUNT ",        out value)) { systemSound.AudioResultScoreCountPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_FINISHED ",     out value)) { systemSound.AudioResultScoreFinishedPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@RESULT_SCORE_FINISHED ",     out value)) { systemSound.AudioResultScoreCountEndPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_RATE_BAD ",           out value)) { systemSound.AudioResultRateBadPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RESULT_RATE_GOOD ",          out value)) { systemSound.AudioResultRateGoodPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@RHYTHM_GAME_READY ",         out value)) { systemSound.AudioRhythmGameReadyPath = value; }
@@ -217,37 +215,12 @@ public static class SatContentV1Reader
                     else if (SerializationHelpers.ContainsKey(line, "@RHYTHM_GAME_SPECIAL_CLEAR ", out value)) { systemSound.AudioRhythmGameSpecialClearPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TIMER_WARNING ",             out value)) { systemSound.AudioTimerWarningPath = value; }
                     else if (SerializationHelpers.ContainsKey(line, "@TEXTBOX_APPEAR ",            out value)) { systemSound.AudioTextboxAppearPath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioMessageAlertPath = value; }
+                    else if (SerializationHelpers.ContainsKey(line, "@MESSAGE_ALERT ",             out value)) { systemSound.AudioAlertBadPath = value; }
                 }
 
                 if (contentItem is Title title)
                 {
                     if (SerializationHelpers.ContainsKey(line, "@MESSAGE", out value)) { title.Message = value; }
-                }
-
-                if (contentItem is Folder folder)
-                {
-                    if (SerializationHelpers.ContainsKey(line, "@COLOR ", out value)) { folder.Color = Convert.ToUInt32(value, 16); }
-                    else if (SerializationHelpers.ContainsKey(line, "@IMAGE ", out value)) { folder.ImagePath = value; }
-                    else if (SerializationHelpers.ContainsKey(line, "@BACKGROUND ", out value))
-                    {
-                        folder.Background = value switch
-                        {
-                            "Checkers" => FolderBackgroundStyle.Checkers,
-                            "Triangles" => FolderBackgroundStyle.Triangles,
-                            "Circles" => FolderBackgroundStyle.Circles,
-                            "Sparkles" => FolderBackgroundStyle.Sparkles,
-                            "Arrows" => FolderBackgroundStyle.Arrows,
-                            "SquareMesh" => FolderBackgroundStyle.SquareMesh,
-                            "TrianglesMesh" => FolderBackgroundStyle.TrianglesMesh,
-                            "Stripes" => FolderBackgroundStyle.Stripes,
-                            "Dots" => FolderBackgroundStyle.Dots,
-                            "Stars" => FolderBackgroundStyle.Stars,
-                            "Level" => FolderBackgroundStyle.Level,
-                            "Name" => FolderBackgroundStyle.Name,
-                            _ => FolderBackgroundStyle.Checkers,
-                        };
-                    }
                 }
                 
                 if (contentItem is StageUpStage stageUpStage)

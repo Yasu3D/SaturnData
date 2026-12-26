@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SaturnData.Notation.Core;
 using SaturnData.Notation.Interfaces;
 
@@ -54,11 +55,21 @@ public class HoldNote : Note, IPositionable, IPlayable, ICloneable
     public JudgementType JudgementType { get; set; }
 
     public float GaugeBoostDelay { get; set; }
-    
+
     /// <summary>
-    /// The individual points defining the shape and path a hold note takes.
+    /// The individual <see cref="HoldPointNote">Points</see>
+    /// defining the shape and path a hold note takes.
     /// </summary>
     public List<HoldPointNote> Points { get; set; } = [];
+
+    /// <summary>
+    /// The <see cref="HoldPointNote">Points</see> that contribute to hold note surface rendering.
+    /// </summary>
+    /// <remarks>
+    /// This collection will always include the first and last <see cref="HoldPointNote"/>, regardless if <see cref="HoldPointNote.RenderType"/>
+    /// is set to <see cref="HoldPointRenderType.Visible"/> or not.
+    /// </remarks>
+    public IEnumerable<HoldPointNote> VisiblePoints => Points.Where((x, i) => i == 0 || i == Points.Count - 1 || x.RenderType == HoldPointRenderType.Visible);
 
     /// <summary>
     /// The size of the largest point in the hold note.

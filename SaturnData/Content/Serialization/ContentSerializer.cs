@@ -28,12 +28,10 @@ public enum ContentFormatVersion
 public static class ContentSerializer
 {
     /// <summary>
-    /// Converts a chart into a string.
+    /// Converts a <see cref="ContentItem"/> into a string.
     /// </summary>
-    /// <param name="chart">The chart to serialize.</param>
-    /// <remarks>
-    /// This overload doesn't write any metadata. Certain format specs may not support this.
-    /// </remarks>
+    /// <param name="contentItem">The <see cref="ContentItem"/> to serialize.</param>
+    /// <param name="formatVersion">The <see cref="ContentFormatVersion"/> to write the file in.</param>
     public static string ToString(ContentItem contentItem, ContentFormatVersion formatVersion = ContentFormatVersion.SatContentV2)
     {
         return formatVersion switch
@@ -47,6 +45,9 @@ public static class ContentSerializer
     /// <summary>
     /// Writes a <see cref="ContentItem"/> to a file.
     /// </summary>
+    /// <param name="path">The file to write to.</param>
+    /// <param name="contentItem">The <see cref="ContentItem"/> to serialize.</param>
+    /// <param name="formatVersion">The <see cref="ContentFormatVersion"/> to write the file in.</param>
     public static void ToFile(string path, ContentItem contentItem, ContentFormatVersion formatVersion = ContentFormatVersion.SatContentV2)
     {
         string data = ToString(contentItem, formatVersion);
@@ -63,7 +64,14 @@ public static class ContentSerializer
         try
         {
             string[] lines = File.ReadAllLines(path);
-            return ToContentItem<T>(lines);
+            T? item = ToContentItem<T>(lines);
+
+            if (item != null)
+            {
+                item.AbsoluteSourcePath = path;
+            }
+
+            return item;
         }
         catch (Exception ex)
         {
@@ -102,9 +110,14 @@ public static class ContentSerializer
         return null;
     }
     
+    /// <summary>
+    /// Reads a file and determines its <see cref="ContentFormatVersion"/>.
+    /// </summary>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The <see cref="ContentFormatVersion"/> of the file, or <see cref="ContentFormatVersion.Unknown"/> if the file is of an unknown type, or if reading the file fails.</returns>
     public static ContentFormatVersion DetectFormatVersion(string path)
     {
-        bool isSatContent = path.EndsWith(".sct", StringComparison.OrdinalIgnoreCase);
+        bool isSatContent = path.EndsWith(SaturnFileExtensionList.SaturnContentFile, StringComparison.OrdinalIgnoreCase);
         bool isTxt = path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
 
         if (!isSatContent && !isTxt)
@@ -124,6 +137,11 @@ public static class ContentSerializer
         }
     }
     
+    /// <summary>
+    /// Reads content data and determines its <see cref="ContentFormatVersion"/>.
+    /// </summary>
+    /// <param name="lines">Content file data separated into individual lines.</param>
+    /// <returns>The <see cref="ContentFormatVersion"/> of the file, or <see cref="ContentFormatVersion.Unknown"/> if the file is of an unknown type, or if reading the file fails.</returns>
     public static ContentFormatVersion DetectFormatVersion(string[] lines)
     {
         ContentFormatVersion version = ContentFormatVersion.Unknown;
@@ -144,6 +162,11 @@ public static class ContentSerializer
         return version;
     }
 
+    /// <summary>
+    /// Reads a file and determines its content type.
+    /// </summary>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The content type name of the file, or <c>"UNKNOWN"</c> if the file is of an unknown type, or if reading the file fails.</returns>
     public static string DetectType(string path)
     {
         bool isSatContent = path.EndsWith(".sct", StringComparison.OrdinalIgnoreCase);
@@ -166,6 +189,11 @@ public static class ContentSerializer
         }
     }
 
+    /// <summary>
+    /// Reads a file and determines its content type.
+    /// </summary>
+    /// <param name="lines">Content file data separated into individual lines.</param>
+    /// <returns>The content type name of the file, or <c>"UNKNOWN"</c> if the file is of an unknown type, or if reading the file fails.</returns>
     public static string DetectType(string[] lines)
     {
         foreach (string line in lines)

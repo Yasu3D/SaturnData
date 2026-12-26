@@ -16,6 +16,7 @@ public static class NotationSerializer
     /// Converts a <see cref="Chart"/> into a string.
     /// </summary>
     /// <param name="chart">The <see cref="Chart"/> to serialize.</param>
+    /// <param name="args">Arguments for how the data should be written.</param>
     /// <remarks>
     /// This overload doesn't write any metadata. Certain format specs may not support this.
     /// </remarks>
@@ -36,7 +37,7 @@ public static class NotationSerializer
     /// </summary>
     /// <param name="entry">The <see cref="Entry"/> to serialize.</param>
     /// <param name="chart">The <see cref="Chart"/> to serialize.</param>
-    /// <param name="formatVersion">The format to serialize as.</param>
+    /// <param name="args">Arguments for how the data should be written.</param>
     public static string ToString(Entry? entry, Chart chart, NotationWriteArgs args)
     {
         return args.ChartFormatVersion switch
@@ -52,6 +53,10 @@ public static class NotationSerializer
     /// <summary>
     /// Writes a chart to a file.
     /// </summary>
+    /// <param name="path">The file to write to.</param>
+    /// <param name="entry">The <see cref="Entry"/> to serialize.</param>
+    /// <param name="chart">The <see cref="Chart"/> to serialize.</param>
+    /// <param name="args">Arguments for how the data should be written.</param>
     public static void ToFile(string path, Entry entry, Chart chart, NotationWriteArgs args)
     {
         string data = ToString(entry, chart, args);
@@ -63,6 +68,7 @@ public static class NotationSerializer
     /// </summary>
     /// <param name="path">The file to open.</param>
     /// <param name="args">Arguments for how the data should be read.</param>
+    /// <param name="exceptions">All exceptions that were thrown while attempting to read and convert the file.</param>
     public static Chart ToChart(string path, NotationReadArgs args, out List<Exception> exceptions)
     {
         try
@@ -83,7 +89,7 @@ public static class NotationSerializer
     /// </summary>
     /// <param name="lines">Chart file data separated into individual lines.</param>
     /// <param name="args">Arguments for how the data should be read.</param>
-    /// <returns></returns>
+    /// <param name="exceptions">All exceptions that were thrown while attempting to read and convert the file.</param>
     public static Chart ToChart(string[] lines, NotationReadArgs args, out List<Exception> exceptions)
     {
         try
@@ -119,7 +125,12 @@ public static class NotationSerializer
         try
         {
             string[] lines = File.ReadAllLines(path);
-            return ToEntry(lines, args, out exceptions, path);
+            Entry entry = ToEntry(lines, args, out exceptions, path);
+            
+            entry.RootDirectory = Path.GetDirectoryName(path) ?? "";
+            entry.ChartPath = Path.GetFileName(path);
+
+            return entry;
         }
         catch (Exception ex)
         {
@@ -158,10 +169,15 @@ public static class NotationSerializer
         }
     }
     
+    /// <summary>
+    /// Reads a file and determines its <see cref="ChartFormatVersion"/>.
+    /// </summary>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The <see cref="ChartFormatVersion"/> of the file, or <see cref="ChartFormatVersion.Unknown"/> if the file is of an unknown type, or if reading the file fails.</returns>
     public static ChartFormatVersion DetectFormatVersion(string path)
     {
+        bool isSat = path.EndsWith(SaturnFileExtensionList.SaturnChartFile, StringComparison.OrdinalIgnoreCase);
         bool isMer = path.EndsWith(".mer", StringComparison.OrdinalIgnoreCase);
-        bool isSat = path.EndsWith(".sat", StringComparison.OrdinalIgnoreCase);
         bool isMap = path.EndsWith(".map", StringComparison.OrdinalIgnoreCase);
         bool isTxt = path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
 
@@ -182,6 +198,11 @@ public static class NotationSerializer
         }
     }
     
+    /// <summary>
+    /// Reads chart data and determines its <see cref="ChartFormatVersion"/>.
+    /// </summary>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The <see cref="ChartFormatVersion"/> of the file, or <see cref="ChartFormatVersion.Unknown"/> if the file is of an unknown type, or if reading the file fails.</returns>
     public static ChartFormatVersion DetectFormatVersion(string[] lines)
     {
         ChartFormatVersion version = ChartFormatVersion.Unknown;

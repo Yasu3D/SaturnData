@@ -98,6 +98,16 @@ public static class SatContentV2Writer
             return uintValue.ToString("X8", CultureInfo.InvariantCulture);
         }
 
+        if (value is long longValue)
+        {
+            return longValue.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (value is ulong ulongValue)
+        {
+            return ulongValue.ToString(CultureInfo.InvariantCulture);
+        }
+
         if (value is float floatValue)
         {
             return floatValue.ToString("F6", CultureInfo.InvariantCulture);
