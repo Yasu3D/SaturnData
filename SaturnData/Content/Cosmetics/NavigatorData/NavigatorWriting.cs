@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaturnData.Content.Serialization;
@@ -26,15 +27,25 @@ public class NavigatorWriting : ISctSerializable
             foreach (KeyValuePair<string, NavigatorDialogue> dialogue in language.Value.Dialogues)
             {
                 sb.AppendLine($"{dialogue.Key.Indent(2)}");
-                
-                foreach (NavigatorLine line in dialogue.Value.Lines)
+
+                int maxMessageLength = dialogue.Value.Lines.Max(x => x.Message.Escape().Length) + 2;
+                int maxAudioPathLength = dialogue.Value.Lines.Max(x => x.AudioPath.Escape().Length) + 2;
+                int maxDurationLength = dialogue.Value.Lines.Max(x => x.Duration.ToString("0.0", CultureInfo.InvariantCulture).Length);
+
+                for (int i = 0; i < dialogue.Value.Lines.Count; i++)
                 {
+                    NavigatorLine line = dialogue.Value.Lines[i];
                     string message = $"\"{line.Message.Escape()}\"";
                     string audio = $"\"{line.AudioPath.Escape()}\"";
                     string duration = line.Duration.ToString("0.0", CultureInfo.InvariantCulture);
                     string expression = line.Expression.ToString();
-                    
-                    sb.AppendLine($"{message} {audio} {duration} {expression}".Indent(3));
+
+                    sb.AppendLine($"{message.PadRight(maxMessageLength)} {audio.PadRight(maxAudioPathLength)} {duration.PadRight(maxDurationLength)} {expression}".Indent(3));
+
+                    if (i == dialogue.Value.Lines.Count - 1)
+                    {
+                        sb.AppendLine();
+                    }
                 }
             }
         }

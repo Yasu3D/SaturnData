@@ -685,6 +685,9 @@ internal static class SatV3Reader
                 if (SerializationHelpers.ContainsKey(line, "@ARTIST ",         out value)) { entry.Artist = value; }
                 if (SerializationHelpers.ContainsKey(line, "@BPM_MESSAGE ",    out value)) { entry.BpmMessage = value; }
                 
+                if (SerializationHelpers.ContainsKey(line, "@GENRE ",   out value)) { entry.Genre = value; }
+                if (SerializationHelpers.ContainsKey(line, "@VERSION ", out value)) { entry.Version = value; }
+                
                 if (SerializationHelpers.ContainsKey(line, "@REVISION ",       out value)) { entry.Revision = value; }
                 if (SerializationHelpers.ContainsKey(line, "@NOTES_DESIGNER ", out value)) { entry.NotesDesigner = value; }
                 if (SerializationHelpers.ContainsKey(line, "@DIFFICULTY ",     out value)) { entry.Difficulty = string2Difficulty(value); }

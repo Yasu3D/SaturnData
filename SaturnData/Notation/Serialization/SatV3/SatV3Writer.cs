@@ -63,6 +63,9 @@ internal static class SatV3Writer
             sb.Append($"{"@ARTIST",-18}  {entry.Artist}\n");
             sb.Append($"{"@BPM_MESSAGE",-18}  {entry.BpmMessage}\n");
             sb.Append('\n');
+            sb.Append($"{"@GENRE",-18}  {entry.Genre}\n");
+            sb.Append($"{"@VERSION",-18}  {entry.Version}\n");
+            sb.Append('\n');
             sb.Append($"{"@REVISION",-18}  {entry.Revision}\n");
             sb.Append($"{"@NOTES_DESIGNER",-18}  {entry.NotesDesigner}\n");
             sb.Append($"{"@DIFFICULTY",-18}  {difficulty2String(entry.Difficulty)}\n");
