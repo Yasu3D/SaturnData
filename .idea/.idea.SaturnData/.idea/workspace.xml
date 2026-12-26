@@ -13,9 +13,6 @@
     <list default="true" id="b76e8e40-46cf-4469-a20d-5a89a6a47041" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SaturnData/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemMusic.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemSound.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Cosmetics/SystemSound.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Reader.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Reader.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Writer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SaturnData/Content/Serialization/SatContentV1/SatContentV1Writer.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

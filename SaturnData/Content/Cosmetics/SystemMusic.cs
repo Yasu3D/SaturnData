@@ -39,6 +39,12 @@ public class SystemMusic : CosmeticItem
     public float AttractAnimationDuration { get; set; } = 10000;
 
     /// <summary>
+    /// The tempo of the <see cref="AudioAttractPath"/> audio file, to synchronise various animations to music.
+    /// </summary>
+    [SctKey("ATTRACT_TEMPO", 16)]
+    public float AttractTempo { get; set; } = 120;
+
+    /// <summary>
     /// The local filepath of the "attract bgm" audio file, relative to the <see cref="ContentItem.AbsoluteSourcePath">AbsoluteSourcePath</see>.
     /// </summary>
     [SctLineBreak]
