@@ -74,34 +74,41 @@ public class MusicList
                 }
             }
             
-            if (standardEntries.Count == 0 && worldsEndEntries.Count == 0) continue;
-            
-            Entry sourceEntry = standardEntries.Values.FirstOrDefault() ?? worldsEndEntries.FirstOrDefault() ?? new();
-
-            if (!standardEntries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    standardEntries[Difficulty.Normal] = normal; }
-            if (!standardEntries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      standardEntries[Difficulty.Hard] = hard; }
-            if (!standardEntries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    standardEntries[Difficulty.Expert] = expert; }
-            if (!standardEntries.TryGetValue(Difficulty.Inferno, out Entry? inferno))     { inferno   = new(sourceEntry, Difficulty.Inferno);   standardEntries[Difficulty.Inferno] = inferno; }
-
-            Song song = new(normal, hard, expert, inferno, worldsEndEntries) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? "" };
-            Songs.Add(song);
-
-            Entries[normal.Id] = normal;
-            normal.Song = song;
-
-            Entries[hard.Id] = hard;
-            hard.Song = song;
-
-            Entries[expert.Id] = expert;
-            expert.Song = song;
-
-            Entries[inferno.Id] = inferno;
-            inferno.Song = song;
-
-            foreach (Entry worldsEnd in worldsEndEntries)
+            if (standardEntries.Count != 0)
             {
-                Entries[worldsEnd.Id] = worldsEnd;
-                worldsEnd.Song = song;
+                Entry sourceEntry = standardEntries.Values.FirstOrDefault() ?? worldsEndEntries.FirstOrDefault() ?? new();
+
+                if (!standardEntries.TryGetValue(Difficulty.Normal, out Entry? normal))       { normal    = new(sourceEntry, Difficulty.Normal);    standardEntries[Difficulty.Normal] = normal; }
+                if (!standardEntries.TryGetValue(Difficulty.Hard, out Entry? hard))           { hard      = new(sourceEntry, Difficulty.Hard);      standardEntries[Difficulty.Hard] = hard; }
+                if (!standardEntries.TryGetValue(Difficulty.Expert, out Entry? expert))       { expert    = new(sourceEntry, Difficulty.Expert);    standardEntries[Difficulty.Expert] = expert; }
+                if (!standardEntries.TryGetValue(Difficulty.Inferno, out Entry? inferno))     { inferno   = new(sourceEntry, Difficulty.Inferno);   standardEntries[Difficulty.Inferno] = inferno; }
+                
+                SongStandard songStandard = new(normal, hard, expert, inferno) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? ""};
+                Songs.Add(songStandard);
+                
+                Entries[normal.Id] = normal;
+                normal.Song = songStandard;
+
+                Entries[hard.Id] = hard;
+                hard.Song = songStandard;
+
+                Entries[expert.Id] = expert;
+                expert.Song = songStandard;
+
+                Entries[inferno.Id] = inferno;
+                inferno.Song = songStandard;
+            }
+
+            if (worldsEndEntries.Count != 0)
+            {
+                SongWorldsEnd songWorldsEnd = new(worldsEndEntries);
+                Songs.Add(songWorldsEnd);
+
+                foreach (Entry worldsEndEntry in worldsEndEntries)
+                {
+                    Entries[worldsEndEntry.Id] = worldsEndEntry;
+                    worldsEndEntry.Song = songWorldsEnd;
+                }
             }
         }
     }
