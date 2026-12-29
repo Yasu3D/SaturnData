@@ -3,6 +3,12 @@ using SaturnData.Content.Items.Attributes;
 
 namespace SaturnData.Content.Cosmetics;
 
+public enum IconTheme
+{
+    Standard = 0,
+    WorldsEnd = 1,
+}
+
 /// <summary>
 /// A primary icon to display on the user profile. Acts like a profile picture.
 /// </summary>
@@ -27,6 +33,11 @@ public class Icon : CosmeticItem
     [SctKey("ENABLE_SHADING", 14)]
     public bool EnableShading { get; set; } = false;
 
+    /// <summary>
+    /// The theme to apply to the <see cref="Icon"/> for a special appearance.
+    /// </summary>
+    public IconTheme IconTheme { get; set; } = IconTheme.Standard;
+    
     /// <summary>
     /// The absolute filepath of the <see cref="Icon"/> image.
     /// </summary>
