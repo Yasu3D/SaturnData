@@ -13,6 +13,21 @@ namespace SaturnData.IO;
 public class IoClient
 {
     /// <summary>
+    /// Invoked when the <see cref="IoClient"/> receives a controller input from the <see cref="IoServer"/>.
+    /// </summary>
+    public event EventHandler? ControllerInputReceived;
+    
+    /// <summary>
+    /// Invoked when the <see cref="IoClient"/> receives a panel input from the <see cref="IoServer"/>.
+    /// </summary>
+    public event EventHandler? PanelInputReceived;
+    
+    /// <summary>
+    /// Invoked when the <see cref="IoClient"/> receives a reader input from the <see cref="IoServer"/>.
+    /// </summary>
+    public event EventHandler? ReaderInputReceived;
+    
+    /// <summary>
     /// The current state of the Controller Input.
     /// </summary>
     public ControllerInputComponent ControllerInput { get; } = new();
@@ -226,30 +241,27 @@ public class IoClient
                 int read = await connection.ReceiveAsync(buffer, SocketFlags.None);
                 if (read == 0) continue;
                 
-                //Console.WriteLine("Data Received!");
-
                 IoMessageType messageType = (IoMessageType)buffer[0];
                 ushort length = BitConverter.ToUInt16(buffer, 1);
 
                 if (messageType == IoMessageType.ControllerInput && length == 240)
                 {
-                    Console.WriteLine("Controller Input!");
                     ControllerInput.FromBytes(buffer[..read]);
+                    ControllerInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
                 if (messageType == IoMessageType.PanelInput && length == 4)
                 {
                     PanelInput.FromBytes(buffer[..read]);
+                    PanelInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
                 if (messageType == IoMessageType.ReaderInput && length >= 1)
                 {
                     ReaderInput.FromBytes(buffer[..read]);
-                    
-                    Console.WriteLine($"{ReaderInput.Success} {ReaderInput.CardId}");
-                    
+                    ReaderInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 

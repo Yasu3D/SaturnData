@@ -16,6 +16,21 @@ namespace SaturnData.IO;
 public class IoServer
 { 
     /// <summary>
+    /// Invoked when the <see cref="IoServer"/> receives controller color data from the <see cref="IoClient"/>.
+    /// </summary>
+    public event EventHandler? ControllerColorReceived;
+    
+    /// <summary>
+    /// Invoked when the <see cref="IoServer"/> receives panel color data from the <see cref="IoClient"/>.
+    /// </summary>
+    public event EventHandler? PanelColorReceived;
+    
+    /// <summary>
+    /// Invoked when the <see cref="IoServer"/> receives reader color data from the <see cref="IoClient"/>.
+    /// </summary>
+    public event EventHandler? ReaderColorReceived;
+    
+    /// <summary>
     /// Creates a new instance of an <see cref="IoServer"/>.
     /// </summary>
     /// <param name="applicationName">The name of the external application to report to the <see cref="IoClient"/>.</param>
@@ -264,18 +279,21 @@ public class IoServer
                 if (messageType == IoMessageType.ControllerColor && length == 1440)
                 {
                     ControllerColor.FromBytes(buffer[..read]);
+                    ControllerColorReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
                 if (messageType == IoMessageType.PanelColor && length == 3)
                 {
                     PanelColor.FromBytes(buffer[..read]);
+                    PanelColorReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
                 
                 if (messageType == IoMessageType.ReaderColor && length == 3)
                 {
                     ReaderColor.FromBytes(buffer[..read]);
+                    ReaderColorReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
