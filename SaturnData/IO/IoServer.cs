@@ -89,9 +89,13 @@ public class IoServer
     /// </summary>
     public bool IsRunning { get; private set; } = false;
     
+    /// <summary>
+    /// Is the Server connected to an <see cref="IoClient"/>, and has the handshake completed?
+    /// </summary>
+    public bool IsConnectedAndTalking { get; private set; } = false;
+    
     private Socket? listener;
     private Socket? connection;
-    private bool isHandshakeCompleted = false;
     
     /// <summary>
     /// Initializes any associated hardware during the handshake, before sending the <c>Ready</c> message.
@@ -120,7 +124,7 @@ public class IoServer
         {
             Console.WriteLine("Waiting for a client to connect...");
 
-            isHandshakeCompleted = false;
+            IsConnectedAndTalking = false;
             connection = await listener.AcceptAsync();
             
             Console.WriteLine("Client has connected, attempting handshake...");
@@ -136,7 +140,7 @@ public class IoServer
             
             Console.WriteLine("Handshake successful, beginning standard communication.");
 
-            isHandshakeCompleted = true;
+            IsConnectedAndTalking = true;
             await ReceiveLoop();
             continue;
 
@@ -185,7 +189,7 @@ public class IoServer
     public async void Stop()
     {
         IsRunning = false;
-        isHandshakeCompleted = false;
+        IsConnectedAndTalking = false;
 
         await Disconnect(true);
         
@@ -230,7 +234,7 @@ public class IoServer
     /// <param name="component">The component state to serialize and send.</param>
     public async Task Send(IoComponent component)
     {
-        if (!isHandshakeCompleted) return;
+        if (!IsConnectedAndTalking) return;
         await Send(component.ToBytes());
     }
     

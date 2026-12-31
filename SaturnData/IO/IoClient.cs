@@ -59,8 +59,12 @@ public class IoClient
     /// </summary>
     public string ServerApplicationName { get; private set; } = "";
     
+    /// <summary>
+    /// Is the Client connected to an <see cref="IoServer"/>, and has the handshake completed?
+    /// </summary>
+    public bool IsConnectedAndTalking { get; private set; } = false;
+    
     private Socket? connection;
-    private bool isHandshakeCompleted = false;
     
     /// <summary>
     /// Attempts to connect to an <see cref="IoServer"/> within a specified time, using its default Address and Port.
@@ -100,7 +104,7 @@ public class IoClient
 
             Console.WriteLine("Handshake successful, beginning standard communication.");
 
-            isHandshakeCompleted = true;
+            IsConnectedAndTalking = true;
             ReceiveLoop();
             return new(true, result.hardware);
         }
@@ -186,7 +190,7 @@ public class IoClient
             await Task.Delay(50);
         }
         
-        isHandshakeCompleted = false;
+        IsConnectedAndTalking = false;
         
         ControllerInput.Reset();
         PanelInput.Reset();
@@ -227,7 +231,7 @@ public class IoClient
     /// <param name="component">The component state to serialize and send.</param>
     public async Task Send(IoComponent component)
     {
-        if (!isHandshakeCompleted) return;
+        if (!IsConnectedAndTalking) return;
         await Send(component.ToBytes());
     }
     
