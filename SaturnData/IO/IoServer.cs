@@ -29,6 +29,16 @@ public class IoServer
     /// Invoked when the <see cref="IoServer"/> receives reader color data from the <see cref="IoClient"/>.
     /// </summary>
     public event EventHandler? ReaderColorReceived;
+
+    /// <summary>
+    /// Invoked after an <see cref="IoClient"/> connects to the <see cref="IoServer"/> and the handshake successfully completes.
+    /// </summary>
+    public event EventHandler? ClientConnectedAndTalking;
+
+    /// <summary>
+    /// Invoked after an <see cref="IoClient"/> disconnects from the <see cref="IoServer"/>
+    /// </summary>
+    public event EventHandler? ClientDisconnected;
     
     /// <summary>
     /// Creates a new instance of an <see cref="IoServer"/>.
@@ -141,6 +151,8 @@ public class IoServer
             Console.WriteLine("Handshake successful, beginning standard communication.");
 
             IsConnectedAndTalking = true;
+            ClientConnectedAndTalking?.Invoke(this, EventArgs.Empty);
+            
             await ReceiveLoop();
             continue;
 
@@ -224,6 +236,8 @@ public class IoServer
         
         connection?.Dispose();
         connection = null;
+        
+        ClientDisconnected?.Invoke(this, EventArgs.Empty);
         
         Console.WriteLine("Client has been disconnected.");
     }
