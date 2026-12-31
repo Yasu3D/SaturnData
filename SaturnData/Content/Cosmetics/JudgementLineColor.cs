@@ -18,31 +18,31 @@ public class JudgementLineColor : CosmeticItem
     /// The color of the session info.
     /// </summary>
     [SctLineBreak]
-    [SctKey("SESSION_INFO_COLOR",18)]
+    [SctKey("SESSION_INFO_COLOR",20)]
     public uint SessionInfoColor { get; set; } = 0xFFF765B5;
 
     /// <summary>
     /// The color of the top display label.
     /// </summary>
-    [SctKey("TOP_LABEL_COLOR",18)]
+    [SctKey("TOP_LABEL_COLOR",20)]
     public uint TopDisplayLabelColor { get; set; } = 0xFFB55508;
 
     /// <summary>
     /// The color of the top display value, if the score is greater than or equal to the personal best.
     /// </summary>
-    [SctKey("TOP_BEST_COLOR",18)]
+    [SctKey("TOP_OVER_BEST_COLOR",20)]
     public uint TopDisplayValueAboveBestColor { get; set; } = 0xFFFFA600;
 
     /// <summary>
     /// The color of the top display value, if the score is less than the personal best.
     /// </summary>
-    [SctKey("TOP_COLOR",18)]
+    [SctKey("TOP_UNDER_BEST_COLOR",20)]
     public uint TopDisplayValueBelowBestColor { get; set; } = 0xFFA0433D;
     
     /// <summary>
     /// The color of the song title.
     /// </summary>
-    [SctKey("TITLE_COLOR",18)]
+    [SctKey("TITLE_COLOR",20)]
     public uint TitleColor { get; set; } = 0xFFF765B5;
     
     /// <summary>

@@ -45,20 +45,20 @@ public class Navigator : CosmeticItem
     public string Voice { get; set; } = "";
 
     /// <summary>
-    /// The width and height of the in-game base UI element in pixels.
+    /// The width and height in pixels of the in-game base UI element.
     /// </summary>
     [SctLineBreak]
     [SctKey("SIZE", 14)]
     public NavigatorSize Size { get; set; } = new(1024, 1024);
 
     /// <summary>
-    /// The position offset of the in-game base UI element in pixels.
+    /// The position offset in pixels of the in-game base UI element.
     /// </summary>
     [SctKey("OFFSET", 14)]
     public NavigatorOffset Offset { get; set; } = new(0, 0);
 
     /// <summary>
-    /// The margin to apply to the in-game face UI element in pixels.
+    /// The margin in pixels to apply to the in-game face UI element.
     /// </summary>
     [SctKey("MARGIN", 14)]
     public NavigatorMargin FaceMargin { get; set; } = new(0, 0, 0, 0);
@@ -88,7 +88,48 @@ public class Navigator : CosmeticItem
     /// </summary>
     [SctLineBreak]
     [SctKey("TEXTURES", 0)]
-    public Dictionary<string, string> TexturePaths { get; set; } = [];
+    public Dictionary<string, string> TexturePaths { get; set; } = new()
+    {
+        ["icon"] = "",
+        ["body"] = "",
+        ["face_neutral_a"] = "",
+        ["face_neutral_b"] = "",
+        ["face_neutral_c"] = "",
+        ["face_amazed_a"] = "",
+        ["face_amazed_b"] = "",
+        ["face_amazed_c"] = "",
+        ["face_angry_a"] = "",
+        ["face_angry_b"] = "",
+        ["face_angry_c"] = "",
+        ["face_grinning_a"] = "",
+        ["face_grinning_b"] = "",
+        ["face_grinning_c"] = "",
+        ["face_laughing_a"] = "",
+        ["face_laughing_b"] = "",
+        ["face_laughing_c"] = "",
+        ["face_smiling_a"] = "",
+        ["face_smiling_b"] = "",
+        ["face_smiling_c"] = "",
+        ["face_startled_a"] = "",
+        ["face_startled_b"] = "",
+        ["face_startled_c"] = "",
+        ["face_surprised_a"] = "",
+        ["face_surprised_b"] = "",
+        ["face_surprised_c"] = "",
+        ["face_troubled_a"] = "",
+        ["face_troubled_b"] = "",
+        ["face_troubled_c"] = "",
+        ["seeyou_standard_good"] = "",
+        ["seeyou_standard_neutral"] = "",
+        ["seeyou_standard_bad"] = "",
+        ["seeyou_stageup_clear"] = "",
+        ["seeyou_stageup_failed"] = "",
+        ["led_seeyou_standard_good"] = "",
+        ["led_seeyou_standard_neutral"] = "",
+        ["led_seeyou_standard_bad"] = "",
+        ["led_seeyou_stageup_clear"] = "",
+        ["led_seeyou_stageup_failed"] = "",
+    };
 
     /// <summary>
     /// The collection of textbox dialogues and accompanying voice lines, grouped by language.
