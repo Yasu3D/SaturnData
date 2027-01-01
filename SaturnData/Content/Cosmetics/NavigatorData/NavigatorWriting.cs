@@ -131,7 +131,8 @@ public class NavigatorWriting : ISctSerializable
                     string message = match.Groups[1].Value.Unescape();
                     string audioPath = match.Groups[2].Value.Unescape();
                     float duration = Convert.ToSingle(match.Groups[3].Value, CultureInfo.InvariantCulture);
-                    NavigatorExpression expression = Enum.Parse<NavigatorExpression>(match.Groups[4].Value);
+                    
+                    _ = Enum.TryParse(match.Groups[4].Value, out NavigatorExpression expression);
 
                     NavigatorLine navigatorLine = new()
                     {
