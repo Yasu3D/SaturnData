@@ -136,7 +136,8 @@ public class IoServer
 
             IsConnectedAndTalking = false;
             connection = await listener.AcceptAsync();
-            
+            connection.NoDelay = true;
+
             Console.WriteLine("Client has connected, attempting handshake...");
 
             bool success = await handshake(connection);
