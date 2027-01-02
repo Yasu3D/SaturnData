@@ -65,7 +65,8 @@ public class IoClient
     public bool IsConnectedAndTalking { get; private set; } = false;
     
     private Socket? connection;
-    
+    private const int HeaderLength = 3;
+
     /// <summary>
     /// Attempts to connect to an <see cref="IoServer"/> within a specified time, using its default Address and Port.
     /// </summary>
@@ -234,6 +235,36 @@ public class IoClient
         if (!IsConnectedAndTalking) return;
         await Send(component.ToBytes());
     }
+
+    /// <summary>
+    /// Reads the exact number of bytes from the socket, and stores them in a buffer.
+    /// </summary>
+    /// <param name="buffer">The buffer that data will be stored in.</param>
+    /// <param name="offset">The offset within buffer that data will start to be stored at.</param>
+    /// <param name="count">The number of bytes to read</param>
+    /// <returns><c>true</c> If data was read from the socket</returns>
+    private async Task<bool> ReceiveExactAsync(byte[] buffer, int offset, int count)
+    {
+        if (connection == null)
+        {
+            return false;
+        }
+
+        int received = 0;
+        while (received < count)
+        {
+            int read = await connection.ReceiveAsync(
+                new ArraySegment<byte>(buffer, offset + received, count - received),
+                SocketFlags.None);
+            if (read == 0)
+            {
+                return false;
+            }
+            received += read;
+        }
+
+        return true;
+    }
     
     private async void ReceiveLoop()
     {
@@ -242,29 +273,36 @@ public class IoClient
         {
             try
             {
-                int read = await connection.ReceiveAsync(buffer, SocketFlags.None);
-                if (read == 0) continue;
-                
+                if (!await ReceiveExactAsync(buffer, 0, HeaderLength))
+                {
+                    continue;
+                }
+
                 IoMessageType messageType = (IoMessageType)buffer[0];
                 ushort length = BitConverter.ToUInt16(buffer, 1);
 
+                if (length > 0 && !await ReceiveExactAsync(buffer, HeaderLength, length))
+                {
+                    continue;
+                }
+
                 if (messageType == IoMessageType.ControllerInput && length == 240)
                 {
-                    ControllerInput.FromBytes(buffer[..read]);
+                    ControllerInput.FromBytes(buffer[..(HeaderLength + length)]);
                     ControllerInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
                 if (messageType == IoMessageType.PanelInput && length == 4)
                 {
-                    PanelInput.FromBytes(buffer[..read]);
+                    PanelInput.FromBytes(buffer[..(HeaderLength + length)]);
                     PanelInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
 
                 if (messageType == IoMessageType.ReaderInput && length >= 1)
                 {
-                    ReaderInput.FromBytes(buffer[..read]);
+                    ReaderInput.FromBytes(buffer[..(HeaderLength + length)]);
                     ReaderInputReceived?.Invoke(this, EventArgs.Empty);
                     continue;
                 }
