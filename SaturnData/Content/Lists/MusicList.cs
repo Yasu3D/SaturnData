@@ -14,6 +14,12 @@ namespace SaturnData.Content.Lists;
 public class MusicList
 {
     /// <summary>
+    /// A list of all <see cref="IdConflict">Id Conflicts</see> that were found while loading content with <see cref="Load()"/>.
+    /// </summary>
+    // ReSharper disable once CollectionNeverQueried.Global
+    public List<IdConflict> IdConflicts { get; } = [];
+    
+    /// <summary>
     /// All <see cref="Song">Songs</see>, in order of being loaded.
     /// </summary>
     // ReSharper disable once CollectionNeverQueried.Global
@@ -35,6 +41,7 @@ public class MusicList
         {
             Entries.Clear();
             Songs.Clear();
+            IdConflicts.Clear();
         }
 
         if (!Directory.Exists(directoryPath)) return;
@@ -86,16 +93,16 @@ public class MusicList
                 SongStandard songStandard = new(normal, hard, expert, inferno) { ParentDirectory = Directory.GetParent(directory)?.FullName ?? ""};
                 Songs.Add(songStandard);
                 
-                Entries[normal.Id] = normal;
+                TryAdd(normal.Id, normal);
                 normal.Song = songStandard;
-
-                Entries[hard.Id] = hard;
+                
+                TryAdd(hard.Id, hard);
                 hard.Song = songStandard;
-
-                Entries[expert.Id] = expert;
+                
+                TryAdd(expert.Id, expert);
                 expert.Song = songStandard;
-
-                Entries[inferno.Id] = inferno;
+                
+                TryAdd(inferno.Id, inferno);
                 inferno.Song = songStandard;
             }
 
@@ -106,10 +113,20 @@ public class MusicList
 
                 foreach (Entry worldsEndEntry in worldsEndEntries)
                 {
-                    Entries[worldsEndEntry.Id] = worldsEndEntry;
+                    TryAdd(worldsEndEntry.Id, worldsEndEntry);
                     worldsEndEntry.Song = songWorldsEnd;
                 }
             }
         }
+    }
+
+    private void TryAdd(string id, Entry entry)
+    {
+        if (Entries.TryGetValue(id, out Entry? existingEntry))
+        {
+            IdConflicts.Add(new(id, existingEntry.AbsoluteChartPath, entry.AbsoluteChartPath));
+        }
+
+        Entries[id] = entry;
     }
 }

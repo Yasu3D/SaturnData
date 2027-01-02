@@ -10,9 +10,15 @@ namespace SaturnData.Content.Lists;
 public class ContentList<T> where T : ContentItem, new()
 {
     /// <summary>
+    /// A list of all <see cref="IdConflict">Id Conflicts</see> that were found while loading content with <see cref="Load()"/>.
+    /// </summary>
+    // ReSharper disable once CollectionNeverQueried.Global
+    public List<IdConflict> IdConflicts { get; } = [];
+    
+    /// <summary>
     /// A list of all items.
     /// </summary>
-    public List<T> Items { get; private set; } = [];
+    public List<T> Items { get; } = [];
 
     /// <summary>
     /// Scans a directory and all of its subdirectories for content data, then loads it into memory.
@@ -24,9 +30,12 @@ public class ContentList<T> where T : ContentItem, new()
         if (!additive)
         {
             Items.Clear();
+            IdConflicts.Clear();
         }
         
         if (!Directory.Exists(directoryPath)) return;
+
+        Dictionary<string, T> itemsById = [];
         
         try
         {
@@ -42,8 +51,14 @@ public class ContentList<T> where T : ContentItem, new()
                         if (item == null) continue;
                         
                         item.AbsoluteSourcePath = file;
+
+                        if (itemsById.TryGetValue(item.Id, out T? existingItem))
+                        {
+                            IdConflicts.Add(new(item.Id, existingItem.AbsoluteSourcePath, item.AbsoluteSourcePath));
+                        }
                         
                         Items.Add(item);
+                        itemsById[item.Id] = item;
                     }
                     catch (Exception ex)
                     {

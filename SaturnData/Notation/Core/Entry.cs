@@ -334,7 +334,7 @@ public class Entry
             EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
-    private Timestamp previewBegin = new(Timestamp.Zero);
+    private Timestamp previewBegin = new(0, 0);
     
     /// <summary>
     /// The timestamp the chart preview ends at. Must be greater than <see cref="PreviewBegin"/>.
@@ -350,7 +350,7 @@ public class Entry
             EntryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
-    private Timestamp previewEnd = new(7680);
+    private Timestamp previewEnd = new(4, 0);
     
     internal float? PreviewBeginTime = null;
     internal float? PreviewLengthTime = null;
